@@ -1,0 +1,101 @@
+--- a/transport/wired.c
++++ b/transport/wired.c
+@@ -458,16 +458,32 @@
+ 	/* disable the audio interface */
+ 	/* mandatory for certain third party devices */
+ 	err = usb_set_interface(wired->udev, XONE_WIRED_INTF_AUDIO, 0);
+-	if (err)
+-		return err;
++	if (err) {
++		dev_err(&wired->udev->dev, "%s: set interface failed: %d\n",
++			__func__, err);
++		goto err_release;
++	}
+ 
+ 	err = xone_wired_find_isoc_endpoints(alt, &port->ep_in, &port->ep_out);
+ 	if (err)
+-		return err;
++		goto err_release;
+ 
+ 	port->dev = &intf->dev;
+ 
+ 	return 0;
++
++err_release:
++	/* a claim left behind keeps the audio interface from the next probe */
++	usb_driver_release_interface(&xone_wired_driver, intf);
++
++	return err;
++}
++
++static void xone_wired_release_audio_port(struct xone_wired *wired)
++{
++	if (wired->audio_port.dev)
++		usb_driver_release_interface(&xone_wired_driver,
++					     to_usb_interface(wired->audio_port.dev));
+ }
+ 
+ static int xone_wired_probe(struct usb_interface *intf,
+@@ -483,30 +499,49 @@
+ 	wired->udev = interface_to_usbdev(intf);
+ 
+ 	/* newer devices require a reset after system sleep */
+-	usb_reset_device(wired->udev);
++	/* the A50 X base station re-enumerates whenever its headset comes and
++	 * goes, and a reset on those probes can leave it never announcing the
++	 * headset and then refusing control requests until power is cut */
++	if (le16_to_cpu(wired->udev->descriptor.idVendor) == 0x046d &&
++	    le16_to_cpu(wired->udev->descriptor.idProduct) == 0x0b0d) {
++		dev_info(&intf->dev, "%s: skipping reset\n", __func__);
++	} else {
++		err = usb_reset_device(wired->udev);
++		if (err)
++			dev_err(&intf->dev, "%s: reset failed: %d\n",
++				__func__, err);
++	}
+ 
+ 	err = xone_wired_init_data_port(wired, intf);
+ 	if (err)
+ 		return err;
+ 
+ 	err = xone_wired_init_audio_port(wired);
+-	if (err)
++	if (err) {
++		dev_err(&intf->dev, "%s: audio port failed: %d\n", __func__, err);
+ 		return err;
++	}
+ 
+ 	wired->adapter = gip_create_adapter(&intf->dev, &xone_wired_adapter_ops,
+ 					    XONE_WIRED_NUM_AUDIO_PKTS);
+-	if (IS_ERR(wired->adapter))
++	if (IS_ERR(wired->adapter)) {
++		xone_wired_release_audio_port(wired);
+ 		return PTR_ERR(wired->adapter);
++	}
+ 
+ 	dev_set_drvdata(&wired->adapter->dev, wired);
+ 
+ 	err = xone_wired_init_data_out(wired);
+-	if (err)
++	if (err) {
++		dev_err(&intf->dev, "%s: data out failed: %d\n", __func__, err);
+ 		goto err_free_urbs;
++	}
+ 
+ 	err = xone_wired_init_data_in(wired);
+-	if (err)
++	if (err) {
++		dev_err(&intf->dev, "%s: data in failed: %d\n", __func__, err);
+ 		goto err_free_urbs;
++	}
+ 
+ 	usb_set_intfdata(intf, wired);
+ 
+@@ -518,6 +553,7 @@
+ err_free_urbs:
+ 	xone_wired_free_urbs(&wired->data_port);
+ 	gip_destroy_adapter(wired->adapter);
++	xone_wired_release_audio_port(wired);
+ 
+ 	return err;
+ }
