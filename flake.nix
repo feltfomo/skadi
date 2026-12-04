@@ -127,6 +127,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:quickshell-mirror/quickshell";
     };
+    rex = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    };
+    rex-rune.url = "github:shuv1337/rex-rune";
     serpantinum = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:ilyamiro/serpantinum/9861a84d8a798dfd520102912db507773dc18971";

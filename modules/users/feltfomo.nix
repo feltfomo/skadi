@@ -71,6 +71,7 @@
       arx
       obs
       osu
+      rex
       vlc
       zed
       gh
