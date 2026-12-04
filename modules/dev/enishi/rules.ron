@@ -108,11 +108,23 @@ Rules(rules: [
         ])),
         do: Hold("stage by name: I often have more than one session in a repository"),
     ),
-    // the rule that exists because an empty variable once turned a delete into rm -rf /home.
+    // the rule that exists because an empty variable once turned a delete into rm -rf /home. `Command` reads only a
+    // command actually run, so a search for the text "rm" doesn't trip it. its glob has no escape for a literal *, so
+    // that one is a regex beside an rm that really runs. a line enishi can't read yields no commands, so a
+    // substitution, which is what usually makes one unreadable, is caught from the text as well.
     Rule(
         name: "rm only literal paths",
         on: "agent.command",
-        when: Some(Field("command", Regex("(^|[;&|(]\\s*)rm\\s[^;&|]*[$~*`]"))),
+        when: Some(Any([
+            Command("rm *$*"),
+            Command("rm *~*"),
+            Command("rm *`*"),
+            All([
+                Command("rm *"),
+                Field("command", Regex("(^|[;&|(]\\s*)rm\\s[^;&|]*\\*")),
+            ]),
+            Field("command", Regex("(^|[;&|(]\\s*)rm\\s[^;&|]*(\\$\\(|`)")),
+        ])),
         do: Hold("rm takes only a literal absolute path: no variable, glob, substitution or ~"),
     ),
     Rule(
