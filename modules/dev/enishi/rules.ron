@@ -1,0 +1,127 @@
+// my enishi rules, for agents enishi spawned: the parts of my standing instructions a machine can enforce.
+// a hold stops for me through claude's own dialog, and a queue rewrite never approves anything.
+// enishi checks the whole file at load and refuses all of it if one rule doesn't fit, naming the line.
+Rules(rules: [
+    // a gate or a whole-repository check holds the machine.
+    Rule(
+        name: "gates go through the queue",
+        on: "agent.command",
+        when: Some(Any([
+            Command("nix flake check*"),
+            Command("devenv test*"),
+            Command("devenv * -- *gate*"),
+            Command("*-gate"),
+        ])),
+        do: Queue(heavy: true),
+    ),
+    // a command already typed as `enishi run -- ...` has enishi as its command word, so none of these match it.
+    Rule(
+        name: "builds and tests go through the queue",
+        on: "agent.command",
+        when: Some(Any([
+            Command("cargo build*"),
+            Command("cargo test*"),
+            Command("cargo nextest*"),
+            Command("cargo clippy*"),
+            Command("nix build*"),
+            Command("nix develop * cargo *"),
+            Command("devenv * shell * cargo *"),
+        ])),
+        do: Queue(heavy: false),
+    ),
+    Rule(
+        name: "no result links",
+        on: "agent.command",
+        when: Some(All([
+            Command("nix build*"),
+            Not(Field("command", Glob("*--no-link*"))),
+        ])),
+        do: Hold("nix build leaves a result link: build with --no-link --print-out-paths"),
+    ),
+    // the store-delete skill's tool deletes inside its own process, so its command line isn't one of these.
+    Rule(
+        name: "no store collection",
+        on: "agent.command",
+        when: Some(Any([
+            Command("nix-collect-garbage*"),
+            Command("nix store gc*"),
+            Command("nix-store --gc*"),
+            Command("nix store delete*"),
+            Command("nix-store --delete*"),
+        ])),
+        do: Hold("store paths are freed only through the store-delete skill's tool"),
+    ),
+    Rule(
+        name: "no destructive git",
+        on: "agent.command",
+        when: Some(Any([
+            Command("git clean*"),
+            Command("git reset --hard*"),
+            Command("git checkout -- ."),
+            Command("git restore ."),
+            Command("git push --force*"),
+            Command("git push -f*"),
+            Command("git push * --force*"),
+            Command("git push * -f*"),
+        ])),
+        do: Hold("this discards work: run it only when I've asked for that exact command"),
+    ),
+    Rule(
+        name: "pushes and history rewrites wait for me",
+        on: "agent.command",
+        when: Some(All([
+            Any([
+                Command("git push*"),
+                Command("git commit --amend*"),
+                Command("git commit * --amend*"),
+                Command("git rebase*"),
+                Command("git tag*"),
+            ]),
+            Not(Any([
+                Field("command", Glob("*git tag -l*")),
+                Field("command", Glob("*git tag --list*")),
+            ])),
+        ])),
+        do: Hold("no push, amend, rebase or tag unless I asked for it"),
+    ),
+    Rule(
+        name: "stage by name",
+        on: "agent.command",
+        when: Some(Any([
+            Command("git add -A*"),
+            Command("git add --all*"),
+            Command("git add ."),
+            Command("git add . *"),
+        ])),
+        do: Hold("stage by name: I often have more than one session in a repository"),
+    ),
+    // the rule that exists because an empty variable once turned a delete into rm -rf /home.
+    Rule(
+        name: "rm only literal paths",
+        on: "agent.command",
+        when: Some(Field("command", Regex("(^|[;&|(]\\s*)rm\\s[^;&|]*[$~*`]"))),
+        do: Hold("rm takes only a literal absolute path: no variable, glob, substitution or ~"),
+    ),
+    Rule(
+        name: "HOME stays as it is",
+        on: "agent.command",
+        when: Some(Field("command", Regex("(^|[\\s;&|(])(export\\s+)?HOME="))),
+        do: Hold("never set, export or change HOME"),
+    ),
+    Rule(
+        name: "sudo and rebuilds are mine",
+        on: "agent.command",
+        when: Some(Any([
+            Command("sudo*"),
+            Command("nixos-rebuild*"),
+            Command("praxis rebuild*"),
+        ])),
+        do: Hold("sudo and rebuilds are mine: hand me the exact command instead"),
+    ),
+    Rule(
+        name: "a second correction needs my yes",
+        on: "relay.send",
+        when: Some(Field("cycle", Glob("correction 2*"))),
+        do: Hold("a phase gets one corrective pass: a second needs my yes"),
+    ),
+])
