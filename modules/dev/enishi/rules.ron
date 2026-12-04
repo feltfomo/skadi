@@ -2,15 +2,22 @@
 // a hold stops for me through claude's own dialog, and a queue rewrite never approves anything.
 // enishi checks the whole file at load and refuses all of it if one rule doesn't fit, naming the line.
 Rules(rules: [
-    // a gate or a whole-repository check holds the machine.
+    // a gate or a whole-repository check holds the machine. a --help or --version only prints, so it never waits
+    // behind a measurement, here or in the next rule.
     Rule(
         name: "gates go through the queue",
         on: "agent.command",
-        when: Some(Any([
-            Command("nix flake check*"),
-            Command("devenv test*"),
-            Command("devenv * -- *gate*"),
-            Command("*-gate"),
+        when: Some(All([
+            Any([
+                Command("nix flake check*"),
+                Command("devenv test*"),
+                Command("devenv * -- *gate*"),
+                Command("*-gate"),
+            ]),
+            Not(Any([
+                Field("command", Glob("*--help*")),
+                Field("command", Glob("*--version*")),
+            ])),
         ])),
         do: Queue(heavy: true),
     ),
@@ -18,14 +25,20 @@ Rules(rules: [
     Rule(
         name: "builds and tests go through the queue",
         on: "agent.command",
-        when: Some(Any([
-            Command("cargo build*"),
-            Command("cargo test*"),
-            Command("cargo nextest*"),
-            Command("cargo clippy*"),
-            Command("nix build*"),
-            Command("nix develop * cargo *"),
-            Command("devenv * shell * cargo *"),
+        when: Some(All([
+            Any([
+                Command("cargo build*"),
+                Command("cargo test*"),
+                Command("cargo nextest*"),
+                Command("cargo clippy*"),
+                Command("nix build*"),
+                Command("nix develop * cargo *"),
+                Command("devenv * shell * cargo *"),
+            ]),
+            Not(Any([
+                Field("command", Glob("*--help*")),
+                Field("command", Glob("*--version*")),
+            ])),
         ])),
         do: Queue(heavy: false),
     ),
