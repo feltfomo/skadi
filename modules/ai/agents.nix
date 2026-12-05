@@ -1,6 +1,11 @@
 { lexicon, inputs, ... }:
 let
   checkoutFor = user: "/home/${user.name}/Projects/skills";
+  claudeProfiles = builtins.attrValues (import ./claude-code/_profiles.nix);
+  skillDestinations = map (profile: "${profile}/skills") claudeProfiles ++ [
+    ".agents/skills"
+    ".codex/skills"
+  ];
 in
 {
   # no nixpkgs follows: its packages pin native libraries, such as aws-lc for codex, to the nixpkgs
@@ -16,45 +21,37 @@ in
 
   den.aspects.agents = lexicon {
     furnish = {
-      links = { user, ... }: [
-        {
-          source = checkoutFor user;
-          names = [
-            "agentic-workflow-subagent"
-            "technical-writing"
-            "agentic-workflow"
-          ];
-          destinations = [
-            ".claude/skills"
-            ".agents/skills"
-            ".codex/skills"
-          ];
-        }
+      links =
+        { user, ... }:
+        [
+          # every agent's instructions name these skills, so every agent home gets all of them.
+          {
+            source = checkoutFor user;
+            names = [
+              "agentic-workflow-subagent"
+              "agentic-workflow-team"
+              "technical-writing"
+              "agentic-workflow"
+              "store-delete"
+              "enishi"
+            ];
+            destinations = skillDestinations;
+          }
+          {
+            source = "${checkoutFor user}/instructions/AGENTS.md";
+            destination = ".codex/AGENTS.md";
+          }
+        ]
         # the global instructions link into the checkout so edits there apply without a rebuild.
-        {
+        ++ map (profile: {
           source = "${checkoutFor user}/instructions/CLAUDE.md";
-          destination = ".claude/CLAUDE.md";
-        }
-        {
-          source = "${checkoutFor user}/instructions/AGENTS.md";
-          destination = ".codex/AGENTS.md";
-        }
-      ];
-      directories = [
-        # the skill comes from the same checkout as the installed binary, so its commands match.
-        {
-          source = "${inputs.herdr}/skills/herdr";
-          destination = ".claude/skills/herdr";
-        }
-        {
-          source = "${inputs.herdr}/skills/herdr";
-          destination = ".agents/skills/herdr";
-        }
-        {
-          source = "${inputs.herdr}/skills/herdr";
-          destination = ".codex/skills/herdr";
-        }
-      ];
+          destination = "${profile}/CLAUDE.md";
+        }) claudeProfiles;
+      # the skill comes from the same checkout as the installed binary, so its commands match.
+      directories = map (destination: {
+        source = "${inputs.herdr}/skills/herdr";
+        destination = "${destination}/herdr";
+      }) skillDestinations;
     };
   };
 }
