@@ -17,6 +17,18 @@
       }
     ];
 
+    homeManager =
+      { pkgs, ... }:
+      {
+        # enishi and rex come from their own aspects, so the script takes them from PATH.
+        home.packages = [
+          (pkgs.writeShellApplication {
+            name = "team-up";
+            text = builtins.readFile ./team-up.sh;
+          })
+        ];
+      };
+
     nixos = {
       imports = [ inputs.enishi.nixosModules.default ];
 
