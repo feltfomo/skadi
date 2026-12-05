@@ -12,7 +12,7 @@
   flake-file.inputs.rex-rune.url = "github:shuv1337/rex-rune";
 
   den.aspects.rex.homeManager =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
     {
       imports = [ inputs.rex.homeManagerModules.default ];
 
@@ -20,6 +20,13 @@
       programs.rex.enable = true;
       # the personal server, a systemd user service that runs while feltfomo is logged in.
       services.rex.enable = true;
+      # a pane inherits the server's environment, so the server starts with the graphical session,
+      # after hyprland has given systemd WAYLAND_DISPLAY. the module's default.target start came
+      # first, and nothing launched from a pane could open a window.
+      systemd.user.services.rex = {
+        Unit.After = [ "graphical-session.target" ];
+        Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
+      };
 
       home.packages = [ inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default ];
     };
