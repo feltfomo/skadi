@@ -70,9 +70,9 @@ in
         setup = pkgs.skadi-app-theme-setup;
         # the keep-warm watcher lives in the skills checkout beside the hooks that write its
         # records, so an edit there applies without a rebuild. its README explains the hooks, the
-        # watcher and the stop rule.
+        # watcher and the stop rule. it reaches enishi through the user manager's PATH, as team-up
+        # does, since enishi comes from its own aspect.
         keepWarm = "${config.home.homeDirectory}/Projects/skills/hooks/keep-warm.py";
-        herdr = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default;
       in
       {
         home.activation.claudeCodeTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -86,10 +86,10 @@ in
           };
           Service = {
             Type = "oneshot";
-            ExecStart = "${pkgs.python3}/bin/python3 -I ${keepWarm} watch --herdr ${herdr}/bin/herdr";
+            ExecStart = "${pkgs.python3}/bin/python3 -I ${keepWarm} watch";
           };
         };
-        # a 30 second tick lands every poke within 30 seconds of the watcher's 54 minute mark.
+        # a 30 second tick lands every poke within 30 seconds of the watcher's 50 minute mark.
         systemd.user.timers.claude-keep-warm = {
           Unit.Description = "Run the Claude Code keep-warm watcher every 30 seconds";
           Timer = {
