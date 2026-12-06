@@ -29,44 +29,55 @@
         ];
       };
 
-    nixos = {
-      imports = [ inputs.enishi.nixosModules.default ];
+    nixos =
+      { lib, ... }:
+      {
+        imports = [ inputs.enishi.nixosModules.default ];
 
-      services.enishi = {
-        enable = true;
-        settings = {
-          # the coordinator order: the first machine leads, as go's primary did
-          machines = [
-            {
-              name = "khion";
-              ssh = "khion";
-            }
-            {
-              name = "lumi";
-              ssh = "lumi";
-            }
-          ];
-          queue = {
-            light_capacity = 2;
-            aging_limit_ms = 1800000;
-            default_estimate_ms = 600000;
-          };
-          projects.odyssey = {
-            priority = 100;
-            heavy = [ "^devenv test" ];
-            pins = [
+        # an agent inherits the daemon's environment, and Claude Code reads an image paste through
+        # WAYLAND_DISPLAY, so the daemon starts with the graphical session, after hyprland has given
+        # systemd the display. the module's default.target start came first, and no agent could paste
+        # an image.
+        systemd.user.services.enishi = {
+          after = [ "graphical-session.target" ];
+          wantedBy = lib.mkForce [ "graphical-session.target" ];
+        };
+
+        services.enishi = {
+          enable = true;
+          settings = {
+            # the coordinator order: the first machine leads, as go's primary did
+            machines = [
               {
-                pattern = "^devenv test";
-                machine = "khion";
+                name = "khion";
+                ssh = "khion";
+              }
+              {
+                name = "lumi";
+                ssh = "lumi";
               }
             ];
-          };
-          # this repository's gates recorded `junban` before its folder was renamed
-          projects.enishi = {
-            formerly = [ "junban" ];
+            queue = {
+              light_capacity = 2;
+              aging_limit_ms = 1800000;
+              default_estimate_ms = 600000;
+            };
+            projects.odyssey = {
+              priority = 100;
+              heavy = [ "^devenv test" ];
+              pins = [
+                {
+                  pattern = "^devenv test";
+                  machine = "khion";
+                }
+              ];
+            };
+            # this repository's gates recorded `junban` before its folder was renamed
+            projects.enishi = {
+              formerly = [ "junban" ];
+            };
           };
         };
       };
-    };
   };
 }
