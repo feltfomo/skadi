@@ -333,11 +333,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796518101,
-        "narHash": "sha256-av+cw7aMEOfHlhGfeyBWVfbp/fjtcuw810XO80TAxAc=",
+        "lastModified": 1796563084,
+        "narHash": "sha256-fTYxZdFFyxtFNIlyotSe7lolAD5tcYZAPjF4WvNpLOk=",
         "ref": "refs/heads/main",
-        "rev": "30febb1f2a7b48f517084ddb41981c3cff5911aa",
-        "revCount": 109,
+        "rev": "1b284f75ee4b5df395856786b77789f468982996",
+        "revCount": 112,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/enishi"
       },
