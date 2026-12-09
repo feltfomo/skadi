@@ -28,7 +28,7 @@
     ];
 
     homeManager =
-      { lib, ... }:
+      { lib, pkgs, ... }:
       {
         imports = [ inputs.rex.homeManagerModules.default ];
 
@@ -42,6 +42,24 @@
         systemd.user.services.rex = {
           Unit.After = [ "graphical-session.target" ];
           Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
+          # the server outlives a login (linger), so the display it started with goes stale when the
+          # next session runs another compositor on another socket. panes get a fixed path instead,
+          # which wayland-session-link points at whichever compositor is current.
+          Service.Environment = [ "WAYLAND_DISPLAY=%t/wayland-session" ];
+        };
+        systemd.user.services.wayland-session-link = {
+          Unit = {
+            Description = "Point %t/wayland-session at the current compositor's socket";
+            After = [ "graphical-session.target" ];
+            PartOf = [ "graphical-session.target" ];
+            ConditionEnvironment = "WAYLAND_DISPLAY";
+          };
+          Service = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${pkgs.coreutils}/bin/ln -sfn %t/\${WAYLAND_DISPLAY} %t/wayland-session";
+          };
+          Install.WantedBy = [ "graphical-session.target" ];
         };
       };
   };

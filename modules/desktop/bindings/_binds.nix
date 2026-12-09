@@ -146,18 +146,18 @@ keys.define {
 
     # general shell binds i guess idk
     (keys.bind "SUPER + Space" (
-      # pinax has no mango adapter yet
+      # pinax has adapters for hyprland and umbriel only
       keys.native {
         hyprland.exec = "pinax toggle launcher";
         mango.exec = "noctalia msg panel-toggle launcher";
-        umbriel.exec = "noctalia msg panel-toggle launcher";
+        umbriel.exec = "pinax toggle launcher";
       }
     ))
     (keys.bind "SUPER + c" (
       keys.native {
         hyprland.exec = "pinax toggle clipboard";
         mango.exec = "noctalia msg panel-toggle clipboard";
-        umbriel.exec = "noctalia msg panel-toggle clipboard";
+        umbriel.exec = "pinax toggle clipboard";
       }
     ))
     (keys.bind "ALT + Tab" (actions.exec "noctalia msg window-switcher"))
@@ -222,7 +222,10 @@ keys.define {
     # app binds
     (keys.bind {
       chord = "SUPER + d";
-      targets = [ "hyprland" ];
+      targets = [
+        "hyprland"
+        "umbriel"
+      ];
       action = actions.exec "pinax toggle windows";
     })
     (keys.bind "SUPER + t" (actions.exec "kitty"))
