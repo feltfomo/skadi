@@ -61,6 +61,10 @@
               light_capacity = 2;
               aging_limit_ms = 1800000;
               default_estimate_ms = 600000;
+              # a nix build's work runs in the nix daemon, outside what enishi reads of the gate, so its own
+              # processes only trickle to storage. without this a long build would read stalled. devenv isn't
+              # here on purpose: a gate run through it does its work in its own processes
+              works_elsewhere = [ "^nix " ];
             };
             # the team check: a workspace whose orchestrators and implementers have all sat idle this long, with
             # nothing of its projects queued, fires workspace.idle, and rules.ron says who's told
