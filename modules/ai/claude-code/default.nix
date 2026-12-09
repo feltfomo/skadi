@@ -70,8 +70,8 @@ in
         setup = pkgs.skadi-app-theme-setup;
         # the keep-warm watcher lives in the skills checkout beside the hooks that write its
         # records, so an edit there applies without a rebuild. its README explains the hooks, the
-        # watcher and the stop rule. it reaches enishi through the user manager's PATH, as team-up
-        # does, since enishi comes from its own aspect.
+        # watcher and the stop rule. it reaches enishi and rex through the user manager's PATH, as
+        # team-up does, since each comes from its own aspect.
         keepWarm = "${config.home.homeDirectory}/Projects/skills/hooks/keep-warm.py";
       in
       {
