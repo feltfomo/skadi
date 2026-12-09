@@ -62,6 +62,15 @@
               aging_limit_ms = 1800000;
               default_estimate_ms = 600000;
             };
+            # the team check: a workspace whose orchestrators and implementers have all sat idle this long, with
+            # nothing of its projects queued, fires workspace.idle, and rules.ron says who's told
+            rules = {
+              workspace_idle_roles = [
+                "orchestrator"
+                "implementer"
+              ];
+              workspace_idle_ms = 600000;
+            };
             projects.odyssey = {
               priority = 100;
               heavy = [ "^devenv test" ];

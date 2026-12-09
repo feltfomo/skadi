@@ -36,9 +36,12 @@ pane_owner() {
 }
 
 opened=0
-# each live agent's line holds its id before `kind=` and its name before `parent=` or `session_id=`.
-while read -r id name; do
+# each live agent's line holds its id before `kind=` and its name as one word after it, and an agent in a seat
+# carries `seat={"number":N,"role":"ROLE","workspace":"WS"}`.
+while read -r id name target; do
   [ -n "$id" ] || continue
+  # an agent in a seat is attached by its seat, so its pane follows the seat through a rotation
+  [ -n "$target" ] || target=$id
   if rex block inspect "$name" >/dev/null 2>&1; then
     owner=$(pane_owner "$name")
     case "$owner" in
@@ -47,23 +50,27 @@ while read -r id name; do
         ;;
       fish | bash | zsh | sh | nu | .nu-wrapped)
         # a restored pane at its prompt: attach there, so the user's layout stays as it was.
-        rex send -b "$name" "enishi attach ${id}"
+        rex send -b "$name" "enishi attach ${target}"
         rex send-key -b "$name" enter
-        echo "${name}: attached in its pane (${id})"
+        echo "${name}: attached in its pane (${target})"
         opened=$((opened + 1))
         ;;
       *)
-        echo "${name}: its pane runs ${owner:-something else}, so it's left alone; attach with: enishi attach ${id}" >&2
+        echo "${name}: its pane runs ${owner:-something else}, so it's left alone; attach with: enishi attach ${target}" >&2
         ;;
     esac
     continue
   fi
-  rex run -s "$workspace_name" --focus=false --label "$name" -- enishi attach "$id" >/dev/null
-  echo "${name}: opened (${id})"
+  # word splitting is wanted here: a seat's target is two words, `--seat` and the seat
+  # shellcheck disable=SC2086
+  rex run -s "$workspace_name" --focus=false --label "$name" -- enishi attach $target >/dev/null
+  echo "${name}: opened (${target})"
   opened=$((opened + 1))
 done < <(
   enishi agent list --live --workspace "$workspace" 2>/dev/null |
-    sed -nE 's/.* id=([^ ]+) kind=.* name=([^ ]+) (parent|session_id)=.*/\1 \2/p'
+    sed -nE \
+      -e 's/.* id=([^ ]+) kind=.* name=([^ ]+) .*seat=\{"number":([0-9]+),"role":"([^"]+)","workspace":"([^"]+)"\}.*/\1 \2 --seat \5\/\4\/\3/p;t' \
+      -e 's/.* id=([^ ]+) kind=.* name=([^ ]+)( .*)?$/\1 \2/p'
 )
 
 echo "team-up: ${opened} pane(s) opened in rex session ${workspace_name}"

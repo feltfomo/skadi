@@ -3,7 +3,9 @@
 // enishi checks the whole file at load and refuses all of it if one rule doesn't fit, naming the line.
 Rules(rules: [
     // a gate or a whole-repository check holds the machine. a --help or --version only prints, so it never waits
-    // behind a measurement, here or in the next rule.
+    // behind a measurement, here or in the next rule. a gate's own program ends in -gate, such as enishi-gate, and
+    // `Command` matches a word anywhere in a command, so the regex says the word is the command's own: a grep or an
+    // echo naming a gate is the read it is.
     Rule(
         name: "gates go through the queue",
         on: "agent.command",
@@ -12,7 +14,10 @@ Rules(rules: [
                 Command("nix flake check*"),
                 Command("devenv test*"),
                 Command("devenv * -- *gate*"),
-                Command("*-gate"),
+                All([
+                    Command("*-gate*"),
+                    Field("command", Regex("(^|[;&|(]\\s*)(env(\\s+[A-Za-z_][A-Za-z0-9_]*=\\S*)*\\s+)?(\\S*/)?[^\\s/;&|()]+-gate(\\s|$|[;&|)])")),
+                ]),
             ]),
             Not(Any([
                 Field("command", Glob("*--help*")),
@@ -76,6 +81,14 @@ Rules(rules: [
             Command("git push -f*"),
             Command("git push * --force*"),
             Command("git push * -f*"),
+            // jj: rewriting what's already pushed, moving main backwards, and rewinding the op log
+            // every agent's workspace shares
+            Command("jj * --ignore-immutable*"),
+            Command("jj * --allow-backwards*"),
+            Command("jj op restore*"),
+            Command("jj * op restore*"),
+            Command("jj op abandon*"),
+            Command("jj * op abandon*"),
         ])),
         do: Hold("this discards work: run it only when I've asked for that exact command"),
     ),
@@ -89,6 +102,8 @@ Rules(rules: [
                 Command("git commit * --amend*"),
                 Command("git rebase*"),
                 Command("git tag*"),
+                Command("jj git push*"),
+                Command("jj * git push*"),
             ]),
             Not(Any([
                 Field("command", Glob("*git tag -l*")),
@@ -143,10 +158,110 @@ Rules(rules: [
         ])),
         do: Hold("sudo and rebuilds are mine: hand me the exact command instead"),
     ),
+    // the workflow's hard stops. enishi counts the relays of a phase from its ledger while the workflow module is on,
+    // and reads the phase's worktree for what changed, so these need no agent to count or say anything. a stop that
+    // needs reading a relay, a finding that comes back, stays the skill's judgment.
+    // a corrective pass goes to an implementer. an architect taking back part of a ruling also sends a relay of kind
+    // correction, to an orchestrator, and that one isn't a pass.
     Rule(
         name: "a second correction needs my yes",
         on: "relay.send",
-        when: Some(Field("cycle", Glob("correction 2*"))),
+        when: Some(All([
+            Field("to_role", Is("implementer")),
+            Any([
+                Field("cycle", Glob("correction 2*")),
+                All([Field("kind", Is("correction")), Field("earlier", AtLeast(1))]),
+            ]),
+        ])),
         do: Hold("a phase gets one corrective pass: a second needs my yes"),
+    ),
+    Rule(
+        name: "a report with nothing new",
+        on: "relay.send",
+        when: Some(All([Field("kind", Is("report")), Field("unchanged", Is("true"))])),
+        do: Hold("this report's content and gate exits are the last report's: another correction won't change that"),
+    ),
+    Rule(
+        name: "orchestrators circling",
+        on: "relay.send",
+        when: Some(All([
+            Field("from_role", Is("orchestrator")),
+            Field("to_role", Is("orchestrator")),
+            Field("same_subject", AtLeast(2)),
+        ])),
+        do: Hold("two orchestrators past two messages on one subject: it's the architect's or mine"),
+    ),
+    Rule(
+        name: "scope grows",
+        on: "relay.send",
+        when: Some(All([Field("kind", Is("report")), Field("outside_owned", AtLeast(1))])),
+        do: Hold("this report's phase changed paths it doesn't own: say why in a flag, and I'll decide"),
+    ),
+    // a commit goes only on a card I approved for the tree as it stands: enishi records my approve and reads the
+    // phase's tree, so a card that's open, declined or older than the last commit doesn't count.
+    Rule(
+        name: "a commit go needs my approved card",
+        on: "relay.send",
+        when: Some(All([Field("kind", Is("commit-go")), Not(Field("card", Is("approved")))])),
+        do: Hold("a commit goes on a card I approved for this tree: raise it with enishi phase card"),
+    ),
+    // a phase closes at its verified commit, and its worktree goes once its evidence is kept. the offer puts that
+    // removal in front of me; nothing is removed until I confirm it.
+    Rule(
+        name: "a phase's commit offers its worktree",
+        on: "agent.commit",
+        when: Some(Field("phase", Present)),
+        do: Verb("worktree.offer", {"path": "$worktree", "reason": "$commit"}),
+    ),
+    // shikumi's toolchain lives in its flake's dev shell, so its agents start inside it and type cargo plainly.
+    // the agent is started by bash with the dev shell's environment, not by `nix develop`: a process named nix is
+    // classed idle here (ananicy's BG_CPUIO), and an agent launched as its child inherits that for every build it runs.
+    Rule(
+        name: "shikumi agents start in the dev shell",
+        on: "agent.launch",
+        when: Some(Any([
+            Field("project", Is("shikumi")),
+            Field("cwd", Glob("/home/feltfomo/Projects/shikumi*")),
+            Field("cwd", Glob("/home/feltfomo/Projects/WORKTREES/shikumi/*")),
+        ])),
+        do: Wrap([
+            "bash", "-c",
+            r#"env=$(nix print-dev-env "$0") || exit; eval "$env"; exec "$@""#,
+            "$cwd",
+        ]),
+    ),
+    // once a rule names agent.quiet, enishi's idle watch tells and raises nothing of its own, so these say who hears
+    // of a process that's made no progress. an architect waits for hours by design and has no rule, so it hears nothing.
+    Rule(
+        name: "a quiet implementer is told",
+        on: "agent.quiet",
+        when: Some(Field("role", Is("implementer"))),
+        do: Verb("agent.send", {"id": "$agent", "text": "$text"}),
+    ),
+    Rule(
+        name: "a quiet implementer's card says so",
+        on: "agent.quiet",
+        when: Some(Field("role", Is("implementer"))),
+        do: Verb("agent.raise", {"id": "$agent"}),
+    ),
+    Rule(
+        name: "a quiet orchestrator is told",
+        on: "agent.quiet",
+        when: Some(Field("role", Is("orchestrator"))),
+        do: Verb("agent.send", {"id": "$agent", "text": "$text"}),
+    ),
+    // a team whose orchestrators and implementers have all sat idle with nothing queued is waiting on whoever owns its
+    // next step. a rule names who it tells, so these two change when the team's names do.
+    Rule(
+        name: "an idle team tells its architect",
+        on: "workspace.idle",
+        when: Some(Field("workspace", Is("khion/w2"))),
+        do: Verb("agent.send", {"id": "shikumi-arch", "text": "$text"}),
+    ),
+    Rule(
+        name: "an idle team tells its orchestrator",
+        on: "workspace.idle",
+        when: Some(Field("workspace", Is("khion/w2"))),
+        do: Verb("agent.send", {"id": "enishi-agents-orch", "text": "$text"}),
     ),
 ])
