@@ -19,6 +19,7 @@
       prismlauncher
       github-token
       claude-code
+      ct-terminal
       image-tools
       qbittorrent
       steam-theme
@@ -67,6 +68,7 @@
       idea
       niri
       nvim
+      helix
       dms
       arx
       obs
@@ -125,6 +127,15 @@
 
     homeManager = {
       programs.git = {
+        enable = true;
+        settings.user = {
+          name = "feltfomo";
+          email = "241195017+feltfomo@users.noreply.github.com";
+        };
+      };
+
+      # the same identity as git's, so commits jj pushes to GitHub read as the same author.
+      programs.jujutsu = {
         enable = true;
         settings.user = {
           name = "feltfomo";
