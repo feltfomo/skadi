@@ -172,6 +172,22 @@
         "type": "github"
       }
     },
+    "claude-operator": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796845065,
+        "narHash": "sha256-AjIC1howzgR6LNbNlylfteCxi/MOjExN1d1YQnlf6KM=",
+        "owner": "feltfomo",
+        "repo": "claude-operator",
+        "rev": "f470eff58080d804bbd7944d9d6651fb883cdb7e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "feltfomo",
+        "repo": "claude-operator",
+        "type": "github"
+      }
+    },
     "ct-terminal": {
       "inputs": {
         "nixpkgs": [
@@ -179,11 +195,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796826061,
-        "narHash": "sha256-owiHgWw5wYbHdChJdQCm6FUEY9f7stbVtROhpqXPIzQ=",
+        "lastModified": 1796838946,
+        "narHash": "sha256-reAerZ2fxE6KtTSrDNvSFdIf+KVOowYRCKY2QTHkixE=",
         "ref": "refs/heads/master",
-        "rev": "b5cd25d2354d65f7091ff4d03486db3aca21a7a5",
-        "revCount": 13,
+        "rev": "557991522b480fec97851abda584378e93b2a0d5",
+        "revCount": 14,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       },
@@ -1164,6 +1180,26 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796827797,
+        "narHash": "sha256-Eox6zT/teWsDQYc7+MM3zpe4cbjls+3ZE/vz16uT9JA=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "f02755f633944f263e6a03459148739c6f36872f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -1631,17 +1667,17 @@
     "noctalia-community-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1792784844,
-        "narHash": "sha256-n1uQOXXjIrPvDe5dXPpcCefNsQVAoEo5lVDkOPy81vU=",
+        "lastModified": 1796826793,
+        "narHash": "sha256-621V0VEPZf5YzaLaI99AzjxkskVu+F2WaKTbYX05ApQ=",
         "owner": "noctalia-dev",
         "repo": "community-plugins",
-        "rev": "e9dec7443b8a70ab606dc72669fb122a9d668bce",
+        "rev": "7301e1aaeddf3575e8778f208ea0f41f64932046",
         "type": "github"
       },
       "original": {
         "owner": "noctalia-dev",
         "repo": "community-plugins",
-        "rev": "e9dec7443b8a70ab606dc72669fb122a9d668bce",
+        "rev": "7301e1aaeddf3575e8778f208ea0f41f64932046",
         "type": "github"
       }
     },
@@ -1830,6 +1866,7 @@
         "arx": "arx",
         "caelestia": "caelestia",
         "chaotic": "chaotic",
+        "claude-operator": "claude-operator",
         "ct-terminal": "ct-terminal",
         "ct-terminal-recorder": "ct-terminal-recorder",
         "den": "den",
@@ -1847,6 +1884,7 @@
         "import-tree": "import-tree",
         "lexicon": "lexicon",
         "llm-agents": "llm-agents",
+        "luciole": "luciole",
         "mango": "mango",
         "millennium": "millennium",
         "millennium-src": "millennium-src",
@@ -1869,7 +1907,9 @@
         "spicetify-lucid": "spicetify-lucid",
         "spicetify-nix": "spicetify-nix",
         "treefmt-nix": "treefmt-nix_5",
+        "umbriel": "umbriel",
         "walker": "walker",
+        "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel",
         "zen-browser": "zen-browser"
       }
     },
@@ -2262,6 +2302,29 @@
         "type": "github"
       }
     },
+    "umbriel": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "xdg-desktop-portal-umbriel": [
+          "xdg-desktop-portal-umbriel"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796827931,
+        "narHash": "sha256-WXlj0QCMzDve4ogu+6/Ba09v7LuatxwlVc982N4NYGI=",
+        "owner": "noctalia-dev",
+        "repo": "umbriel",
+        "rev": "b8694bb2dc46dca763aa711a3660d4c1aa211b01",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "umbriel",
+        "type": "github"
+      }
+    },
     "upstream": {
       "flake": false,
       "locked": {
@@ -2299,6 +2362,26 @@
       "original": {
         "owner": "abenz1267",
         "repo": "walker",
+        "type": "github"
+      }
+    },
+    "xdg-desktop-portal-umbriel": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796737064,
+        "narHash": "sha256-j74BuybejIxsnURWtjN0Ja6hZTaa3dRNfVlPfgvVl0g=",
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
+        "rev": "605ae52badf5895c9c7d9fc577fb152f2aed5896",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
         "type": "github"
       }
     },

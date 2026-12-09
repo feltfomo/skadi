@@ -1,145 +1,61 @@
 { lib }:
 let
   adapters = import ./_actions.nix { inherit lib; };
-  inherit (adapters) check lua positive;
-  supported = [
-    "hyprland"
-    "mango"
-  ];
+  inherit (adapters)
+    check
+    directionKeys
+    fields
+    mouseButtons
+    targetNames
+    targets
+    unique
+    ;
   modifiers = [
     "SUPER"
     "SHIFT"
     "CTRL"
     "ALT"
   ];
-  fields =
-    label: allowed: value:
-    check (
-      builtins.isAttrs value && lib.subtractLists allowed (builtins.attrNames value) == [ ]
-    ) "unknown or malformed ${label} fields" value;
   nonempty = value: builtins.isString value && value != "";
-  unique = values: builtins.length values == builtins.length (lib.unique values);
   targetsFor =
     values:
     check (
       builtins.isList values
       && values != [ ]
       && unique values
-      && builtins.all (value: builtins.elem value supported) values
-    ) "targets must name hyprland or mango without duplicates" values;
+      && builtins.all (value: builtins.elem value targetNames) values
+    ) "targets must name ${lib.concatStringsSep ", " targetNames} without duplicates" values;
   parseChord =
     chord:
     let
       parts = map (part: lib.strings.trim part) (lib.splitString "+" chord);
-      key = lib.last parts;
+      written = lib.last parts;
       given = map lib.toUpper (lib.init parts);
       ordered = builtins.filter (modifier: builtins.elem modifier given) modifiers;
-      mouse = {
-        "mouse:middle" = {
-          mango = "btn_middle";
-          hyprland = "mouse:274";
-        };
-        "mouse:right" = {
-          mango = "btn_right";
-          hyprland = "mouse:273";
-        };
-        "mouse:left" = {
-          mango = "btn_left";
-          hyprland = "mouse:272";
-        };
-      };
-      isMouse = builtins.hasAttr (lib.toLower key) mouse;
+      isMouse = builtins.hasAttr (lib.toLower written) mouseButtons;
+      key = if isMouse then lib.toLower written else written;
       checked =
         builtins.all nonempty parts
         && unique given
         && builtins.length ordered == builtins.length given
-        && !(builtins.elem (lib.toUpper key) modifiers)
-        && builtins.match "[a-zA-Z0-9_:.-]+" key != null
-        && (!lib.hasPrefix "mouse:" (lib.toLower key) || isMouse);
+        && !(builtins.elem (lib.toUpper written) modifiers)
+        && builtins.match "[a-zA-Z0-9_:.-]+" written != null
+        && (!lib.hasPrefix "mouse:" (lib.toLower written) || isMouse);
+      parsed = {
+        inherit key isMouse;
+        modifiers = ordered;
+        id = lib.concatStringsSep "+" (ordered ++ [ (lib.toLower key) ]);
+      };
     in
-    check checked "invalid chord ${builtins.toJSON chord}" {
-      inherit key isMouse;
-      modifiers = ordered;
-      id = lib.concatStringsSep "+" (ordered ++ [ (lib.toLower key) ]);
-      hyprland = lib.concatStringsSep " + " (
-        ordered ++ [ (if isMouse then mouse.${lib.toLower key}.hyprland else key) ]
-      );
-      mango = "${if ordered == [ ] then "NONE" else lib.concatStringsSep "+" ordered},${
-        if isMouse then mouse.${lib.toLower key}.mango else key
-      }";
-    };
+    check checked "invalid chord ${builtins.toJSON chord}" (
+      parsed // { rendered = builtins.mapAttrs (_: target: target.chord parsed) targets; }
+    );
   routingFor =
     value:
     let
-      root = fields "workspaceRouting" supported value;
-      hypr = {
-        banks = [ ];
-        first = 1;
-        count = 10;
-      }
-      // fields "Hyprland routing" [ "banks" "first" "count" ] (root.hyprland or { });
-      mango = {
-        count = 9;
-      }
-      // fields "Mango routing" [ "count" ] (root.mango or { });
-      banks = map (
-        bank:
-        let
-          data = fields "workspace bank" [ "output" "first" "count" ] bank;
-        in
-        check (
-          nonempty (data.output or null) && positive (data.first or null) && positive (data.count or null)
-        ) "workspace banks need output, first and count" data
-      ) hypr.banks;
-      sorted = lib.sort (a: b: a.first < b.first) banks;
-      disjoint =
-        builtins.foldl'
-          (state: bank: {
-            end = bank.first + bank.count - 1;
-            valid = state.valid && bank.first > state.end;
-          })
-          {
-            end = 0;
-            valid = true;
-          }
-          sorted;
+      root = fields "workspaceRouting" targetNames value;
     in
-    check
-      (
-        builtins.isList hypr.banks
-        && positive hypr.first
-        && positive hypr.count
-        && positive mango.count
-        && mango.count <= 9
-        && unique (map (bank: bank.output) banks)
-        && disjoint.valid
-      )
-      "invalid workspace routing, duplicate outputs or overlapping banks"
-      {
-        hyprland = hypr // {
-          inherit banks;
-        };
-        inherit mango;
-      };
-  directionKeys = {
-    right = {
-      arrows = "Right";
-      vim = "l";
-    };
-    left = {
-      arrows = "Left";
-      vim = "h";
-    };
-    down = {
-      arrows = "Down";
-      vim = "j";
-    };
-    up = {
-      arrows = "Up";
-      vim = "k";
-    };
-  };
-  longestFirst = lib.sort (a: b: builtins.stringLength a > builtins.stringLength b);
+    builtins.mapAttrs (name: target: target.routing (root.${name} or { })) targets;
   keys = rec {
     bind =
       specification:
@@ -248,7 +164,7 @@ let
       specification:
       let
         value = fields "definition" [ "bindings" "groups" "targets" "workspaceRouting" ] specification;
-        targets = targetsFor (value.targets or supported);
+        selectedTargets = targetsFor (value.targets or targetNames);
         routing = routingFor (value.workspaceRouting or { });
         groups = value.groups or [ ];
         entries = check (
@@ -263,13 +179,13 @@ let
               builtins.isAttrs entry && (entry._type or null) == "binding"
             ) "expected keys.bind in a definition" entry;
             chords = if builtins.isList data.chord then data.chord else [ data.chord ];
-            selected = targetsFor (if data.targets == null then targets else data.targets);
+            selected = targetsFor (if data.targets == null then selectedTargets else data.targets);
           in
           check
             (
               chords != [ ]
               && builtins.all nonempty chords
-              && builtins.all (target: builtins.elem target targets) selected
+              && builtins.all (target: builtins.elem target selectedTargets) selected
             )
             "bind chords must be nonempty and targets must belong to the definition"
             (
@@ -288,7 +204,7 @@ let
           // {
             native = lib.genAttrs entry.targets (
               target:
-              builtins.addErrorContext "while compiling ${entry.chord.hyprland} for ${target}" (
+              builtins.addErrorContext "while compiling ${entry.chord.id} for ${target}" (
                 check
                   (
                     !(builtins.elem entry.action.kind [
@@ -298,7 +214,7 @@ let
                     || entry.chord.isMouse
                   )
                   "interactive drag and resize actions need a mouse chord"
-                  (adapters.render target routing entry.action)
+                  (adapters.render target routing.${target} entry.action)
               )
             );
           }
@@ -312,24 +228,15 @@ let
           map (chord: "${target}: ${chord}") (
             builtins.attrNames (lib.filterAttrs (_: found: builtins.length found > 1) counts)
           )
-        ) targets;
-        rendered = lib.genAttrs targets (
+        ) selectedTargets;
+        rendered = lib.genAttrs selectedTargets (
           target:
-          let
-            lines = map (
-              entry:
-              if target == "mango" then
-                "${if entry.chord.isMouse then "mousebind" else "bind"}=${entry.chord.mango},${entry.native.mango}"
-              else
-                "hl.bind(${lua entry.chord.hyprland}, ${entry.native.hyprland})"
-            ) (forTarget target);
-          in
-          if target == "mango" then
-            "key_mode=default\n" + lib.concatStringsSep "\n" (longestFirst lines) + "\n"
-          else
-            "return function(B)\nB.configureRouting(${lua routing.hyprland})\n"
-            + lib.concatStringsSep "\n" (longestFirst lines)
-            + "\nend\n"
+          targets.${target}.file routing.${target} (
+            map (entry: {
+              inherit (entry) chord;
+              action = entry.native.${target};
+            }) (forTarget target)
+          )
         );
       in
       builtins.deepSeq routing (

@@ -35,6 +35,10 @@
       url = "github:caelestia-dots/shell";
     };
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+    claude-operator = {
+      flake = false;
+      url = "github:feltfomo/claude-operator";
+    };
     ct-terminal = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "git+ssh://git@github.com/feltfomo/ct-terminal";
@@ -79,6 +83,10 @@
       url = "github:feltfomo/lexicon";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    luciole = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/luciole";
+    };
     mango = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:mangowm/mango";
@@ -110,7 +118,7 @@
     };
     noctalia-community-plugins = {
       flake = false;
-      url = "github:noctalia-dev/community-plugins/e9dec7443b8a70ab606dc72669fb122a9d668bce";
+      url = "github:noctalia-dev/community-plugins/7301e1aaeddf3575e8778f208ea0f41f64932046";
     };
     noctalia-greeter = {
       inputs.nixpkgs.follows = "nixpkgs";
@@ -164,12 +172,23 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:numtide/treefmt-nix";
     };
+    umbriel = {
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        xdg-desktop-portal-umbriel.follows = "xdg-desktop-portal-umbriel";
+      };
+      url = "github:noctalia-dev/umbriel";
+    };
     walker = {
       inputs = {
         elephant.follows = "elephant";
         nixpkgs.follows = "nixpkgs";
       };
       url = "github:abenz1267/walker";
+    };
+    xdg-desktop-portal-umbriel = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/xdg-desktop-portal-umbriel";
     };
     zen-browser = {
       inputs = {

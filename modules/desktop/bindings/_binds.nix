@@ -6,8 +6,14 @@
 }:
 let
   inherit (import ./_bindings.nix { inherit lib; }) keys actions;
+  # umbriel's pads are named in its config.toml, which also says what each one launches.
   scratchpad =
-    name: appId: command:
+    {
+      name,
+      appId,
+      command,
+      umbrielPad,
+    }:
     keys.native {
       hyprland.exec = "pypr-client toggle ${name}";
       mango = {
@@ -18,6 +24,7 @@ let
           command
         ];
       };
+      umbriel.action = "scratchpad-toggle ${umbrielPad}";
     };
 in
 keys.define {
@@ -40,28 +47,52 @@ keys.define {
     mango = {
       count = 9;
     };
+    umbriel = {
+      count = 10;
+    };
   };
 
   bindings = [
     (keys.bind {
       chord = "SUPER + Tab";
-      targets = [ "mango" ];
-      action = keys.native { mango.command = "toggleoverview"; };
+      targets = [
+        "mango"
+        "umbriel"
+      ];
+      action = keys.native {
+        mango.command = "toggleoverview";
+        umbriel.action = "overview-toggle";
+      };
     })
-    # set to hyprland cause mango doesnt have a 9th tag/workspace
+    # umbriel's window spread lays every window out flat, beside its workspace overview
+    (keys.bind {
+      chord = "SUPER + SHIFT + Tab";
+      targets = [ "umbriel" ];
+      action = keys.native { umbriel.action = "overview-toggle spread"; };
+    })
+    # mango has only nine tags, so slot ten skips it
     (keys.bind {
       chord = "SUPER + SHIFT + 0";
-      targets = [ "hyprland" ];
+      targets = [
+        "hyprland"
+        "umbriel"
+      ];
       action = actions.workspace.moveToSlot 10;
     })
     (keys.bind {
       chord = "SUPER + CTRL + 0";
-      targets = [ "hyprland" ];
+      targets = [
+        "hyprland"
+        "umbriel"
+      ];
       action = actions.workspace.followToSlot 10;
     })
     (keys.bind {
       chord = "SUPER + 0";
-      targets = [ "hyprland" ];
+      targets = [
+        "hyprland"
+        "umbriel"
+      ];
       action = actions.workspace.selectSlot 10;
     })
     (keys.bind "SUPER + comma" (
@@ -76,6 +107,7 @@ keys.define {
             "noctalia msg settings-open"
           ];
         };
+        umbriel.exec = "noctalia msg settings-toggle";
       }
     ))
 
@@ -96,7 +128,20 @@ keys.define {
 
     # layout binds
     (keys.bind "SUPER + CTRL + d" (actions.layout.select "dwindle"))
-    (keys.bind "SUPER + CTRL + o" (actions.layout.select "monocle"))
+    (keys.bind {
+      chord = "SUPER + CTRL + o";
+      targets = [
+        "hyprland"
+        "mango"
+      ];
+      action = actions.layout.select "monocle";
+    })
+    # umbriel has no monocle layout; a tabbed column is the nearest thing
+    (keys.bind {
+      chord = "SUPER + CTRL + o";
+      targets = [ "umbriel" ];
+      action = keys.native { umbriel.action = "column-toggle-tabbed"; };
+    })
     (keys.bind "SUPER + CTRL + m" (actions.layout.select "master"))
 
     # general shell binds i guess idk
@@ -105,12 +150,14 @@ keys.define {
       keys.native {
         hyprland.exec = "pinax toggle launcher";
         mango.exec = "noctalia msg panel-toggle launcher";
+        umbriel.exec = "noctalia msg panel-toggle launcher";
       }
     ))
     (keys.bind "SUPER + c" (
       keys.native {
         hyprland.exec = "pinax toggle clipboard";
         mango.exec = "noctalia msg panel-toggle clipboard";
+        umbriel.exec = "noctalia msg panel-toggle clipboard";
       }
     ))
     (keys.bind "ALT + Tab" (actions.exec "noctalia msg window-switcher"))
@@ -120,19 +167,52 @@ keys.define {
     (keys.bind "SUPER + a" (actions.exec "noctalia msg annotate"))
 
     # scroller binds
-    (keys.bind "SUPER + CTRL + v" (actions.layout.select "vertical-scroller"))
+    (keys.bind {
+      chord = "SUPER + CTRL + v";
+      targets = [
+        "hyprland"
+        "mango"
+      ];
+      action = actions.layout.select "vertical-scroller";
+    })
     (keys.bind "SUPER + CTRL + s" (actions.layout.select "scroller"))
     (keys.bind "SUPER + ALT + d" (actions.scroll.columnWidth 0.5))
     (keys.bind "SUPER + ALT + f" (actions.scroll.columnWidth 1.0))
 
     # scratchpads
-    (keys.bind "SUPER + s" (scratchpad "spotify" "spotify" "spotify"))
-    (keys.bind "SUPER + e" (scratchpad "thunar" "thunar" "thunar"))
+    (keys.bind "SUPER + s" (scratchpad {
+      name = "spotify";
+      appId = "spotify";
+      command = "spotify";
+      umbrielPad = "spotify";
+    }))
+    # umbriel's files pad opens luciole
+    (keys.bind "SUPER + e" (scratchpad {
+      name = "thunar";
+      appId = "thunar";
+      command = "thunar";
+      umbrielPad = "files";
+    }))
 
     # window management binds
     (keys.bind "SUPER + SHIFT + f" actions.window.fullscreen)
-    (keys.bind "SUPER + mouse:right" actions.window.resize)
-    (keys.bind "SUPER + mouse:left" actions.window.drag)
+    # umbriel moves and resizes with super and the mouse on its own, and a bind on those buttons replaces that
+    (keys.bind {
+      chord = "SUPER + mouse:right";
+      targets = [
+        "hyprland"
+        "mango"
+      ];
+      action = actions.window.resize;
+    })
+    (keys.bind {
+      chord = "SUPER + mouse:left";
+      targets = [
+        "hyprland"
+        "mango"
+      ];
+      action = actions.window.drag;
+    })
     (keys.bind "SUPER + v" actions.window.floating)
     (keys.bind "SUPER + f" actions.window.maximize)
     (keys.bind "SUPER + r" actions.session.reload)

@@ -1,3 +1,27 @@
+# every value here wins over what noctalia saved from its settings window; session.py drops saved
+# values for any key declared here.
+{ lib }:
+let
+  # the see-through shell for compositors that blur behind it.
+  glass = {
+    bar = {
+      default = {
+        background_opacity = 0.6499999854713678;
+      };
+    };
+    notification = {
+      background_opacity = 0.6499999854713678;
+    };
+    osd = {
+      background_opacity = 0.6499999854713678;
+    };
+    shell = {
+      panel = {
+        transparency_mode = "glass";
+      };
+    };
+  };
+in
 {
   files = {
     "audio.toml" = {
@@ -32,7 +56,8 @@
       };
       widget = {
         widget = {
-          type = "nightwatch75/claude-cockpit:widget";
+          type = "feltfomo/claude-operator:widget";
+          bar_limits_style = "bar";
         };
         clock = {
           format = "{:%H:%M:%S}";
@@ -186,8 +211,7 @@
     };
     "plugins.toml" = {
       plugin_settings = {
-        "nightwatch75/claude-cockpit" = {
-          currency = "usd";
+        "feltfomo/claude-operator" = {
           panel_placement = "floating";
           panel_position = "center";
         };
@@ -251,34 +275,16 @@
     };
     "wallpaper.toml" = {
       wallpaper = {
+        # which wallpaper is set is state that super+w changes, so it isn't declared and the pick persists.
         directory = "/home/feltfomo/Wallpapers";
         transition_on_startup = true;
-        default = {
-          path = "/home/feltfomo/Wallpapers/Pictures/23.png";
-        };
-        last = {
-          path = "/home/feltfomo/Wallpapers/Pictures/23.png";
-        };
-        monitors = {
-          DP-1 = {
-            path = "/home/feltfomo/Wallpapers/Pictures/23.png";
-          };
-          DP-2 = {
-            path = "/home/feltfomo/Wallpapers/Pictures/23.png";
-          };
-        };
       };
     };
   };
   profiles = {
-    hyprland = {
+    hyprland = lib.recursiveUpdate glass {
       include = {
         files = [ "../../../" ];
-      };
-      bar = {
-        default = {
-          background_opacity = 0.6499999854713678;
-        };
       };
       desktop_widgets = {
         widget = {
@@ -304,35 +310,31 @@
           };
         };
       };
-      notification = {
-        background_opacity = 0.6499999854713678;
-      };
-      osd = {
-        background_opacity = 0.6499999854713678;
-      };
-      shell = {
-        panel = {
-          transparency_mode = "glass";
-        };
-      };
-      wallpaper = {
-        default = {
-          path = "/home/feltfomo/Wallpapers/Pictures/41.jpg";
-        };
-        last = {
-          path = "/home/feltfomo/Wallpapers/Pictures/41.jpg";
-        };
-        monitors = {
-          DP-1 = {
-            path = "/home/feltfomo/Wallpapers/Pictures/41.jpg";
-          };
-          DP-2 = {
-            path = "/home/feltfomo/Wallpapers/Pictures/41.jpg";
-          };
-        };
+      # hyprland shows claude usage per account with headroom rather than claude-operator.
+      plugins.enabled = [
+        "ayagmar/headroom"
+        "noctalia/mpvpaper"
+      ];
+      bar.default.start = [
+        "workspaces"
+        "usage"
+      ];
+      widget.usage.type = "ayagmar/headroom:usage";
+      plugin_settings."ayagmar/headroom" = {
+        bar_accounts = "all";
+        max_providers = 2;
+        panel_placement = "floating";
+        panel_position = "center";
+        provider_antigravity = "off";
+        provider_codex = "off";
       };
     };
     mangowm = {
+      include = {
+        files = [ "../../../" ];
+      };
+    };
+    umbriel = lib.recursiveUpdate glass {
       include = {
         files = [ "../../../" ];
       };

@@ -46,9 +46,11 @@
       equibop
       ghostty
       lazygit
+      luciole
       mangowm
       nushell
       theming
+      umbriel
       wooting
       enishi
       devenv

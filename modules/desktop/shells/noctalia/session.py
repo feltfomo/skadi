@@ -79,7 +79,7 @@ def migrate_history(state):
                                 seen.add(item)
                     else:
                         counts = merged.setdefault(provider, {})
-                        # Profiles may contain copies of the same history; summing double-counts them.
+                        # profiles may contain copies of the same history; summing double-counts them.
                         for item, count in records.items():
                             counts[item] = max(counts.get(item, 0), count)
             if merged:
@@ -96,7 +96,7 @@ def migrate_history(state):
             _, newest = max(candidates, key=lambda item: item[0])
             destination = shared / "clipboard"
             if newest != destination:
-                # An encrypted index and its payloads must move as one store.
+                # an encrypted index and its payloads must move as one store.
                 with tempfile.TemporaryDirectory(dir=shared, prefix=".clipboard-") as staging:
                     prepared = Path(staging) / "clipboard"
                     shutil.copytree(newest, prepared)
@@ -106,15 +106,17 @@ def migrate_history(state):
         write_atomic(marker, b"shared launcher and clipboard history\n")
 
 
-def prune_equal(overrides, defaults):
+# skadi's declaration wins: a saved value survives only where skadi declares nothing, so a change
+# made in noctalia's settings window to a declared setting lasts until the next login.
+def drop_declared(overrides, defaults):
     for key in list(overrides):
         if key not in defaults:
             continue
         if isinstance(overrides[key], dict) and isinstance(defaults[key], dict):
-            prune_equal(overrides[key], defaults[key])
+            drop_declared(overrides[key], defaults[key])
             if not overrides[key]:
                 del overrides[key]
-        elif overrides[key] == defaults[key]:
+        else:
             del overrides[key]
 
 
@@ -146,7 +148,7 @@ def reconcile(path, defaults):
     before = path.read_bytes()
     settings = tomlkit.parse(before.decode())
     remove_disabled_widgets(settings, defaults)
-    prune_equal(settings, defaults)
+    drop_declared(settings, defaults)
     if tomlkit.parse(before.decode()) == settings:
         return
     backups = path.parent / "settings-backups"
@@ -155,7 +157,7 @@ def reconcile(path, defaults):
     with backup.open("xb") as stream:
         os.chmod(backup, 0o600)
         stream.write(before)
-    # Preserve a settings symlink, matching Noctalia's own write-through behavior.
+    # preserve a settings symlink, matching Noctalia's own write-through behavior.
     target = path.resolve()
     with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".settings-", delete=False) as stream:
         stream.write(tomlkit.dumps(settings).encode())
@@ -169,10 +171,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("executable")
     parser.add_argument("baselines", type=Path)
-    parser.add_argument("profile", choices=("hyprland", "mangowm"))
+    parser.add_argument("profile")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     options = parser.parse_args()
-    defaults = tomlkit.parse((options.baselines / f"{options.profile}.toml").read_text())
+    # the baselines hold one file per profile declared in _settings.nix, so they are the list of profiles.
+    baseline = options.baselines / f"{options.profile}.toml"
+    if not baseline.is_file():
+        profiles = ", ".join(sorted(path.stem for path in options.baselines.glob("*.toml")))
+        parser.error(f"unknown profile {options.profile!r}; choose one of: {profiles}")
+    defaults = tomlkit.parse(baseline.read_text())
     config_home = os.environ.get("XDG_CONFIG_HOME")
     config = Path(config_home) if config_home else Path.home() / ".config"
     state_home = os.environ.get("XDG_STATE_HOME")

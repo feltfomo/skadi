@@ -5,14 +5,29 @@
 }:
 let
   lib = inputs.nixpkgs.lib;
-  settings = import ./_settings.nix;
-  plugins = {
+  settings = import ./_settings.nix { inherit lib; };
+  # a path source is a directory of <plugin>/plugin.toml, and the fork's repo root is the plugin.
+  ownPlugins =
+    pkgs:
+    pkgs.linkFarm "noctalia-own-plugins" [
+      {
+        name = "claude-operator";
+        path = inputs.claude-operator;
+      }
+    ];
+  plugins = pkgs: {
     enabled = [
-      "nightwatch75/claude-cockpit"
+      "feltfomo/claude-operator"
       "noctalia/mpvpaper"
     ];
     auto_update = "none";
     source = [
+      {
+        name = "nix-own";
+        kind = "path";
+        location = "${ownPlugins pkgs}";
+        enabled = true;
+      }
       {
         name = "nix-community";
         kind = "path";
@@ -42,7 +57,7 @@ let
   pluginSource =
     pkgs:
     (inputs.lexicon.lib.toml { inherit pkgs; }).generate "noctalia-plugin-sources.toml" {
-      inherit plugins;
+      plugins = plugins pkgs;
     };
   configSources =
     pkgs:
@@ -57,12 +72,17 @@ let
 in
 {
   flake-file.inputs = {
+    # the user's fork of edward/claude-operator, with per-account limits.
+    claude-operator = {
+      url = "github:feltfomo/claude-operator";
+      flake = false;
+    };
     noctalia = {
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia-community-plugins = {
-      url = "github:noctalia-dev/community-plugins/e9dec7443b8a70ab606dc72669fb122a9d668bce";
+      url = "github:noctalia-dev/community-plugins/7301e1aaeddf3575e8778f208ea0f41f64932046";
       flake = false;
     };
     # path sources can't use a catalog's older release rows, so this stays on the last
