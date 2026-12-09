@@ -172,6 +172,47 @@
         "type": "github"
       }
     },
+    "ct-terminal": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796826061,
+        "narHash": "sha256-owiHgWw5wYbHdChJdQCm6FUEY9f7stbVtROhpqXPIzQ=",
+        "ref": "refs/heads/master",
+        "rev": "b5cd25d2354d65f7091ff4d03486db3aca21a7a5",
+        "revCount": 13,
+        "type": "git",
+        "url": "ssh://git@github.com/feltfomo/ct-terminal"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/feltfomo/ct-terminal"
+      }
+    },
+    "ct-terminal-recorder": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796826061,
+        "narHash": "sha256-owiHgWw5wYbHdChJdQCm6FUEY9f7stbVtROhpqXPIzQ=",
+        "ref": "refs/heads/master",
+        "rev": "b5cd25d2354d65f7091ff4d03486db3aca21a7a5",
+        "revCount": 13,
+        "type": "git",
+        "url": "ssh://git@github.com/feltfomo/ct-terminal"
+      },
+      "original": {
+        "rev": "b5cd25d2354d65f7091ff4d03486db3aca21a7a5",
+        "type": "git",
+        "url": "ssh://git@github.com/feltfomo/ct-terminal"
+      }
+    },
     "dank-qml-common": {
       "flake": false,
       "locked": {
@@ -333,11 +374,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796586012,
-        "narHash": "sha256-HOx5rTAs1uW217RDs+az1Jwil53LFZooduJ8WKNNlM4=",
+        "lastModified": 1796824530,
+        "narHash": "sha256-cSdAMCUd3ICwQ5z213xEezLrM6R2eD5DBGeSz85k6zU=",
         "ref": "refs/heads/main",
-        "rev": "0737a85ebe04d9000cbd419aa5376542d2e011f6",
-        "revCount": 115,
+        "rev": "46e68b47c2dfc52f8374723b5c6a8dcfee79fc9c",
+        "revCount": 149,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/enishi"
       },
@@ -1789,6 +1830,8 @@
         "arx": "arx",
         "caelestia": "caelestia",
         "chaotic": "chaotic",
+        "ct-terminal": "ct-terminal",
+        "ct-terminal-recorder": "ct-terminal-recorder",
         "den": "den",
         "disko": "disko",
         "dms": "dms",

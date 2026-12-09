@@ -35,6 +35,14 @@
       url = "github:caelestia-dots/shell";
     };
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+    ct-terminal = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "git+ssh://git@github.com/feltfomo/ct-terminal";
+    };
+    ct-terminal-recorder = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=b5cd25d2354d65f7091ff4d03486db3aca21a7a5";
+    };
     den.url = "github:denful/den/v0.19.0";
     disko = {
       inputs.nixpkgs.follows = "nixpkgs";
