@@ -96,11 +96,13 @@ blur_optimized = true
 match.namespace = "^noctalia-wallpaper$"
 blur = false
 
-# pinax's panel, matching its hyprland rule: blur behind it and dim the rest of the screen.
+# pinax's panel, matching its hyprland rule: blur behind it and dim the rest of the screen. its surface
+# covers the output, so the cutoff keeps the blur off the clear pixels and the drawn shadows (0.34 alpha at
+# most) while still blurring under the frame (0.75).
 [[layer_rule]]
 match.namespace = "^pinax$"
 blur = true
-blur_ignore_alpha = 0.05
+blur_ignore_alpha = 0.4
 blur_optimized = false
 dim_behind = 0.4
 

@@ -44,7 +44,8 @@ hl.layer_rule({
 	name = "pinax",
 	match = { namespace = "^pinax$" },
 	blur = true,
-	ignore_alpha = 0.05,
+	-- the surface covers the output: skip its clear pixels and drawn shadows (0.34 alpha at most), not the 0.75 frame
+	ignore_alpha = 0.4,
 	dim_around = true,
 })
 

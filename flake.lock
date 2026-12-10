@@ -1748,11 +1748,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796847969,
-        "narHash": "sha256-maNCmL7DL6aLG+Ou+D1vDyo2n73u4WDGdzFOP7iipNg=",
+        "lastModified": 1796933724,
+        "narHash": "sha256-tLz7PtBLiCnF4sDG7GW6xPiqAz7HAiE9zUSBaDwwFYE=",
         "ref": "refs/heads/main",
-        "rev": "5a1db79c8dcc66c2ab595a95179f8664dcc58b2f",
-        "revCount": 6,
+        "rev": "6ec5cbdfe9a8cab51bd73302acc9ae3ce0622cec",
+        "revCount": 11,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/pinax"
       },
