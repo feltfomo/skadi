@@ -42,16 +42,27 @@ while read -r id name target; do
   [ -n "$id" ] || continue
   # an agent in a seat is attached by its seat, so its pane follows the seat through a rotation
   [ -n "$target" ] || target=$id
-  if rex block inspect "$name" >/dev/null 2>&1; then
-    owner=$(pane_owner "$name")
+  # a seat's pane carries the seat as its label, `w2-implementer-1` for khion/w2/implementer/1, and keeps it
+  # through every occupant. an older pane may carry its agent's name instead, so the seat's label is looked
+  # for first and the name after it.
+  pane=$name
+  if [ "${target#--seat }" != "$target" ]; then
+    seat=${target#--seat }
+    seat_label=$(printf '%s' "${seat#*/}" | tr '/' '-')
+    if rex block inspect "$seat_label" >/dev/null 2>&1 || ! rex block inspect "$name" >/dev/null 2>&1; then
+      pane=$seat_label
+    fi
+  fi
+  if rex block inspect "$pane" >/dev/null 2>&1; then
+    owner=$(pane_owner "$pane")
     case "$owner" in
       *enishi*)
         echo "${name}: already attached"
         ;;
       fish | bash | zsh | sh | nu | .nu-wrapped)
         # a restored pane at its prompt: attach there, so the user's layout stays as it was.
-        rex send -b "$name" "enishi attach ${target}"
-        rex send-key -b "$name" enter
+        rex send -b "$pane" "enishi attach ${target}"
+        rex send-key -b "$pane" enter
         echo "${name}: attached in its pane (${target})"
         opened=$((opened + 1))
         ;;
@@ -63,7 +74,7 @@ while read -r id name target; do
   fi
   # word splitting is wanted here: a seat's target is two words, `--seat` and the seat
   # shellcheck disable=SC2086
-  rex run -s "$workspace_name" --focus=false --label "$name" -- enishi attach $target >/dev/null
+  rex run -s "$workspace_name" --focus=false --label "$pane" -- enishi attach $target >/dev/null
   echo "${name}: opened (${target})"
   opened=$((opened + 1))
 done < <(

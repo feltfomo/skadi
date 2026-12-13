@@ -14,6 +14,10 @@ Rules(rules: [
                 Command("nix flake check*"),
                 Command("devenv test*"),
                 Command("devenv * -- *gate*"),
+                // odyssey's whole-tree check has no gate in its task name, inside a dev shell or typed bare
+                Command("devenv*tasks run odyssey:check*"),
+                // a project's gate typed bare, such as `devenv tasks run nix:gate`, has no `--` for the pattern above
+                Command("devenv*tasks run *gate*"),
                 All([
                     Command("*-gate*"),
                     Field("command", Regex("(^|[;&|(]\\s*)(env(\\s+[A-Za-z_][A-Za-z0-9_]*=\\S*)*\\s+)?(\\S*/)?[^\\s/;&|()]+-gate(\\s|$|[;&|)])")),
@@ -38,7 +42,10 @@ Rules(rules: [
                 Command("cargo clippy*"),
                 Command("nix build*"),
                 Command("nix develop * cargo *"),
-                Command("devenv * shell * cargo *"),
+                // with or without options before `shell`, such as `devenv shell -- cargo nextest ...`
+                Command("devenv*shell*cargo *"),
+                // every other registry step, such as `devenv tasks run nix:check nix:integration-test`
+                Command("devenv*tasks run*"),
             ]),
             Not(Any([
                 Field("command", Glob("*--help*")),
@@ -196,6 +203,20 @@ Rules(rules: [
         on: "relay.send",
         when: Some(All([Field("kind", Is("report")), Field("outside_owned", AtLeast(1))])),
         do: Hold("this report's phase changed paths it doesn't own: say why in a flag, and I'll decide"),
+    ),
+    // a gate that failed by itself in a phase is the architect's to rule on before a fix goes out. enishi counts a
+    // gate red only when its command ended non-zero by itself, and clears it at the architect's next ruling in the
+    // phase. it can't tell a docs-only red from any other, so every red waits for one ruling.
+    Rule(
+        name: "a red gate waits for the architect",
+        on: "relay.send",
+        when: Some(All([
+            Field("from_role", Is("orchestrator")),
+            Field("to_role", Is("implementer")),
+            Field("kind", Is("correction")),
+            Field("red_gate_pending", Is("true")),
+        ])),
+        do: Hold("a gate went red in this phase: the architect rules before a correction goes out"),
     ),
     // a commit goes only on a card I approved for the tree as it stands: enishi records my approve and reads the
     // phase's tree, so a card that's open, declined or older than the last commit doesn't count.
