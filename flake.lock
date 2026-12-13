@@ -195,11 +195,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796838946,
-        "narHash": "sha256-reAerZ2fxE6KtTSrDNvSFdIf+KVOowYRCKY2QTHkixE=",
+        "lastModified": 1797020568,
+        "narHash": "sha256-8XEi7jWEkfxPZC/iPm6AEqpGgV50n+Lbo23rv0bWcqY=",
         "ref": "refs/heads/master",
-        "rev": "557991522b480fec97851abda584378e93b2a0d5",
-        "revCount": 14,
+        "rev": "c0b4fe7e595bbca716a0a680625e4215507e3564",
+        "revCount": 16,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       },
@@ -215,16 +215,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796826061,
-        "narHash": "sha256-owiHgWw5wYbHdChJdQCm6FUEY9f7stbVtROhpqXPIzQ=",
+        "lastModified": 1796838946,
+        "narHash": "sha256-reAerZ2fxE6KtTSrDNvSFdIf+KVOowYRCKY2QTHkixE=",
         "ref": "refs/heads/master",
-        "rev": "b5cd25d2354d65f7091ff4d03486db3aca21a7a5",
-        "revCount": 13,
+        "rev": "557991522b480fec97851abda584378e93b2a0d5",
+        "revCount": 14,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       },
       "original": {
-        "rev": "b5cd25d2354d65f7091ff4d03486db3aca21a7a5",
+        "rev": "557991522b480fec97851abda584378e93b2a0d5",
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       }
@@ -390,11 +390,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796832570,
-        "narHash": "sha256-dgDzW/3+B9Cfe/XL0yLLjliHQg1oqhxRM2gNQzCiweU=",
+        "lastModified": 1797046079,
+        "narHash": "sha256-ATwRaKLF5dncjN3XrnldYPJ/i7H6fyUmaDse/7pGjeY=",
         "ref": "refs/heads/main",
-        "rev": "d8a2243b15e3f3a276c54aafb8538458d7b6077f",
-        "revCount": 156,
+        "rev": "238c675a4b54ce8d6322cf03e5359561078b7ac9",
+        "revCount": 166,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/enishi"
       },
@@ -1848,11 +1848,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1796467133,
-        "narHash": "sha256-TqzB008U7FwpnDQKR9qOTXUwvKTMp8kBE+7HbZ2IFiU=",
+        "lastModified": 1796820962,
+        "narHash": "sha256-ykPfxrL+y959e6uwzJhn44qmPwjPb4qrBoiBm2wGvGo=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "aa2aef845927bb3a4c53afaf2ac0a1a861541eae",
+        "rev": "20fefbdb1ab1d40f9a91725f8f4e42388ab115f9",
         "type": "github"
       },
       "original": {

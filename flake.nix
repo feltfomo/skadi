@@ -45,7 +45,7 @@
     };
     ct-terminal-recorder = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=b5cd25d2354d65f7091ff4d03486db3aca21a7a5";
+      url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=557991522b480fec97851abda584378e93b2a0d5";
     };
     den.url = "github:denful/den/v0.19.0";
     disko = {

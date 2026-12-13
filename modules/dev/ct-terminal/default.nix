@@ -9,7 +9,7 @@
   # the recorder's build, pinned by rev in the url so a lock update for discovery never moves it.
   # a recorder restart drops seconds of the week's data, so it moves only when this rev is edited
   flake-file.inputs.ct-terminal-recorder = {
-    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=b5cd25d2354d65f7091ff4d03486db3aca21a7a5";
+    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=557991522b480fec97851abda584378e93b2a0d5";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -19,18 +19,37 @@
   den.aspects.ct-terminal = lexicon {
     hosts = [ "khion" ];
     nixos =
-      { pkgs, ... }:
+      { config, pkgs, ... }:
       let
         system = pkgs.stdenv.hostPlatform.system;
+        predictKey = "predict-fun-api-key";
       in
       {
         imports = [ inputs.ct-terminal.nixosModules.default ];
+        # predict.fun's data key reads market data and can't trade, since orders there also need a
+        # wallet's signature. owned by feltfomo because the scanner is a user service
+        sops.secrets.${predictKey} = {
+          owner = "feltfomo";
+          mode = "0400";
+        };
+        skadi.provision.secrets.${predictKey} = {
+          method = "paste";
+          prompt = "predict.fun read-only API key (developers.predict.fun, app tokens)";
+        };
         services.ct-terminal = {
           enable = true;
           package = inputs.ct-terminal-recorder.packages.${system}.default;
           discovery = {
             enable = true;
             package = inputs.ct-terminal.packages.${system}.default;
+          };
+          # the scanner follows master with discovery, so its changes never move the pinned recorder
+          prediction = {
+            enable = true;
+            package = inputs.ct-terminal.packages.${system}.default;
+            predictKeyFile = config.sops.secrets.${predictKey}.path;
+            # the default 20 GB holds about six days; a weekly review reads a full week of books
+            budgetGb = 50;
           };
         };
       };
