@@ -390,11 +390,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797046079,
-        "narHash": "sha256-ATwRaKLF5dncjN3XrnldYPJ/i7H6fyUmaDse/7pGjeY=",
+        "lastModified": 1797217386,
+        "narHash": "sha256-Q00JLjkVE1ta6BcKakPaIlXx3WfPvn5aImyvJqCtGWE=",
         "ref": "refs/heads/main",
-        "rev": "238c675a4b54ce8d6322cf03e5359561078b7ac9",
-        "revCount": 166,
+        "rev": "189bdfdcdcfb177db8a9ef051041ec0f89a30eb8",
+        "revCount": 168,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/enishi"
       },
@@ -1848,11 +1848,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1796820962,
-        "narHash": "sha256-ykPfxrL+y959e6uwzJhn44qmPwjPb4qrBoiBm2wGvGo=",
+        "lastModified": 1797159728,
+        "narHash": "sha256-nl4YF1ByWDOQb7V0nu9b2mZ7GxN/avvFoLW6xEtGK7Q=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "20fefbdb1ab1d40f9a91725f8f4e42388ab115f9",
+        "rev": "ce0ccb4c9cf4ec3410c7c0c6e6fd46bc4687dd23",
         "type": "github"
       },
       "original": {

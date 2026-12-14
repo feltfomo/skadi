@@ -4,8 +4,8 @@
 Rules(rules: [
     // a gate or a whole-repository check holds the machine. a --help or --version only prints, so it never waits
     // behind a measurement, here or in the next rule. a gate's own program ends in -gate, such as enishi-gate, and
-    // `Command` matches a word anywhere in a command, so the regex says the word is the command's own: a grep or an
-    // echo naming a gate is the read it is.
+    // `Program` reads only the program each command runs, inside a dev shell too, so a grep naming a gate or a test
+    // run whose filter names one is the read or the test it is.
     Rule(
         name: "gates go through the queue",
         on: "agent.command",
@@ -13,15 +13,11 @@ Rules(rules: [
             Any([
                 Command("nix flake check*"),
                 Command("devenv test*"),
-                Command("devenv * -- *gate*"),
+                Program("*-gate"),
                 // odyssey's whole-tree check has no gate in its task name, inside a dev shell or typed bare
                 Command("devenv*tasks run odyssey:check*"),
-                // a project's gate typed bare, such as `devenv tasks run nix:gate`, has no `--` for the pattern above
+                // a project's gate as a devenv task, such as `devenv tasks run nix:gate`
                 Command("devenv*tasks run *gate*"),
-                All([
-                    Command("*-gate*"),
-                    Field("command", Regex("(^|[;&|(]\\s*)(env(\\s+[A-Za-z_][A-Za-z0-9_]*=\\S*)*\\s+)?(\\S*/)?[^\\s/;&|()]+-gate(\\s|$|[;&|)])")),
-                ]),
             ]),
             Not(Any([
                 Field("command", Glob("*--help*")),
@@ -35,15 +31,15 @@ Rules(rules: [
         name: "builds and tests go through the queue",
         on: "agent.command",
         when: Some(All([
+            // each matches inside a dev shell too, such as `devenv -q shell -- cargo nextest ...` or `nix develop -c cargo test`
             Any([
                 Command("cargo build*"),
+                Command("cargo check*"),
+                Command("cargo run*"),
                 Command("cargo test*"),
                 Command("cargo nextest*"),
                 Command("cargo clippy*"),
                 Command("nix build*"),
-                Command("nix develop * cargo *"),
-                // with or without options before `shell`, such as `devenv shell -- cargo nextest ...`
-                Command("devenv*shell*cargo *"),
                 // every other registry step, such as `devenv tasks run nix:check nix:integration-test`
                 Command("devenv*tasks run*"),
             ]),
