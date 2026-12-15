@@ -268,17 +268,15 @@ Rules(rules: [
         do: Verb("agent.send", {"id": "$agent", "text": "$text"}),
     ),
     // a team whose orchestrators and implementers have all sat idle with nothing queued is waiting on whoever owns its
-    // next step. a rule names who it tells, so these two change when the team's names do.
+    // next step: each workspace tells its own architect and orchestrator, whoever holds those roles.
     Rule(
         name: "an idle team tells its architect",
         on: "workspace.idle",
-        when: Some(Field("workspace", Is("khion/w2"))),
-        do: Verb("agent.send", {"id": "shikumi-arch", "text": "$text"}),
+        do: Verb("agent.send", {"id": "architect@$workspace", "text": "$text"}),
     ),
     Rule(
         name: "an idle team tells its orchestrator",
         on: "workspace.idle",
-        when: Some(Field("workspace", Is("khion/w2"))),
-        do: Verb("agent.send", {"id": "enishi-agents-orch", "text": "$text"}),
+        do: Verb("agent.send", {"id": "orchestrator@$workspace", "text": "$text"}),
     ),
 ])
