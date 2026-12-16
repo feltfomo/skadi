@@ -102,7 +102,10 @@ in
 
   den.aspects.noctalia = lexicon {
     package = pkgs: import ./_package.nix { inherit inputs pkgs; };
-    nixos.services.gnome.gnome-keyring.enable = true;
+    nixos = {
+      services.gnome.gnome-keyring.enable = true;
+      lexicon.theme.renderers = [ "noctalia" ];
+    };
     homeManager =
       { pkgs, ... }:
       let

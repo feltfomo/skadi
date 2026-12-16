@@ -24,6 +24,7 @@
     ];
     nixos = _: {
       imports = [ inputs.dms.nixosModules.dank-material-shell ];
+      lexicon.theme.renderers = [ "dms" ];
       programs.dank-material-shell = {
         enable = true;
         enableCalendarEvents = false;

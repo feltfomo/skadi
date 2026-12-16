@@ -1020,11 +1020,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1794530931,
-        "narHash": "sha256-EAynjhjW5wgndjjqyNyJcHRJ8wau7RCHSUnHlpCXDFs=",
+        "lastModified": 1797397709,
+        "narHash": "sha256-OhH+ioQkuje+etQqHfGo+HMBnHCE28MpojOsMCvpq1Q=",
         "owner": "feltfomo",
         "repo": "lexicon",
-        "rev": "be509c3255896d80b00a1c642f0a9d4605ca6187",
+        "rev": "a9252e0e4432762740345014eb8f154310915f0f",
         "type": "github"
       },
       "original": {
