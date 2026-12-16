@@ -1,6 +1,7 @@
 { lexicon, themeSetup, ... }:
 let
-  # the palette hook only publishes; the kvantum theme the package ships covers the time before.
+  # publishes at activation and after each render; the kvantum theme the package ships covers the
+  # time before the first.
   setup = themeSetup {
     name = "qt";
     script = import ./config/_library.nix ++ [ ./config/publish.nu ];
@@ -15,13 +16,11 @@ in
       (
         {
           config,
-          lib,
           pkgs,
           ...
         }:
         let
           theme = pkgs.skadi-qt-theme;
-          publish = "${theme}/bin/skadi-qt-theme --palette ${lib.escapeShellArg "${config.xdg.configHome}/qt-theme/palette.json"} --config-home ${lib.escapeShellArg config.xdg.configHome} --data-home ${lib.escapeShellArg config.xdg.dataHome}";
           appearance = {
             color_scheme_path = "${config.xdg.configHome}/qt5ct/colors/reactive.conf";
             custom_palette = true;
@@ -34,10 +33,8 @@ in
           };
         in
         {
+          imports = [ setup.homeManager ];
           home.packages = [ theme ];
-          home.activation.skadiQtTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            run ${publish}
-          '';
 
           qt = {
             enable = true;
