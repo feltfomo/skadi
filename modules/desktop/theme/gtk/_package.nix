@@ -1,7 +1,6 @@
 {
   lib,
   stdenvNoCC,
-  python3,
   skadi-theme-design,
 }:
 stdenvNoCC.mkDerivation {
@@ -21,7 +20,7 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     theme="$out/share/themes/Skadi"
-    mkdir -p "$theme/common" "$theme/gtk-3.0" "$theme/gtk-4.0" "$out/bin" "$out/libexec"
+    mkdir -p "$theme/common" "$theme/gtk-3.0" "$theme/gtk-4.0"
     cp -r assets gtk3.css gtk4.css palette-dark.css palette-light.css "$theme/common/"
     for version in 3 4; do
       for variant in dark light; do
@@ -39,13 +38,6 @@ stdenvNoCC.mkDerivation {
     [X-GNOME-Metatheme]
     GtkTheme=Skadi
     EOF
-    cp ${./config/apply.py} "$out/libexec/skadi-gtk-apply.py"
-    cat > "$out/bin/skadi-gtk-apply" <<EOF
-    #!${stdenvNoCC.shell}
-    set -euo pipefail
-    exec ${python3}/bin/python "$out/libexec/skadi-gtk-apply.py" --theme "$out" "\$@"
-    EOF
-    chmod +x "$out/bin/skadi-gtk-apply"
     runHook postInstall
   '';
 

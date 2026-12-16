@@ -2,8 +2,15 @@
   den,
   inputs,
   lexicon,
+  themeSetup,
   ...
 }:
+let
+  setup = themeSetup {
+    name = "codex";
+    script = ./config/theme-setup.nu;
+  };
+in
 {
   flake-file.inputs.no-ai-slop = {
     flake = false;
@@ -56,25 +63,13 @@
   };
 
   den.aspects.codex-theme = lexicon {
-    homeManager =
-      { pkgs, lib, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
-      {
-        home.activation.codexTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${setup}/bin/app-theme-setup codex
-        '';
-      };
+    inherit (setup) homeManager;
     theme =
       { pkgs, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
       {
         id = "codex";
         output = ".codex/themes/reactive.tmTheme";
-        reload = "${setup}/bin/app-theme-setup codex";
+        reload = setup.command pkgs;
         template = ./config/reactive.tmTheme;
       };
   };

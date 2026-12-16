@@ -2,9 +2,14 @@
   den,
   inputs,
   lexicon,
+  themeSetup,
   ...
 }:
 let
+  setup = themeSetup {
+    name = "claude-code";
+    script = ./config/theme-setup.nu;
+  };
   profiles = import ./_profiles.nix;
   # the profiles other than the default ~/.claude, each run through its own command.
   accounts = removeAttrs profiles [ "claude" ];
@@ -63,21 +68,15 @@ in
       {
         config,
         pkgs,
-        lib,
         ...
       }:
       let
-        setup = pkgs.skadi-app-theme-setup;
-        # the keep-warm watcher lives in the skills checkout beside the hooks that write its
-        # records, so an edit there applies without a rebuild. its README explains the hooks, the
-        # watcher and the stop rule. it reaches enishi and rex through the user manager's PATH, as
-        # team-up does, since each comes from its own aspect.
+        # the keep-warm watcher runs from the skills checkout, so an edit applies without a rebuild.
+        # its README covers the rest.
         keepWarm = "${config.home.homeDirectory}/Projects/skills/hooks/keep-warm.py";
       in
       {
-        home.activation.claudeCodeTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${setup}/bin/app-theme-setup claude-code
-        '';
+        imports = [ setup.homeManager ];
 
         systemd.user.services.claude-keep-warm = {
           Unit = {
@@ -102,13 +101,10 @@ in
       };
     theme =
       { pkgs, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
       {
         id = "claude-code";
         output = "${profiles.claude}/themes/reactive.json";
-        reload = "${setup}/bin/app-theme-setup claude-code";
+        reload = setup.command pkgs;
         template = ./config/reactive.json;
       };
   };

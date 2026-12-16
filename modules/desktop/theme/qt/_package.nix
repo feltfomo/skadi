@@ -1,33 +1,39 @@
 {
   lib,
   stdenvNoCC,
-  python3,
-  makeWrapper,
+  nushell,
+  writeText,
   skadi-theme-design,
 }:
+let
+  build = writeText "skadi-qt-theme-build.nu" (
+    builtins.concatStringsSep "\n" (
+      map builtins.readFile (
+        [ ../setup/setup.nu ] ++ import ./config/_library.nix ++ [ ./config/build.nu ]
+      )
+    )
+  );
+in
 stdenvNoCC.mkDerivation {
   pname = "skadi-qt-theme";
   version = "1.0.0";
   src = ./config;
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [ nushell ];
   dontBuild = true;
 
   installPhase = ''
     set -euo pipefail
     runHook preInstall
-    mkdir -p "$out/lib/skadi-qt-theme" "$out/bin"
-    cp artwork.py compose.py Skadi.kvconfig "$out/lib/skadi-qt-theme/"
-    cp ${skadi-theme-design}/share/skadi/fallback-palette.json "$out/lib/skadi-qt-theme/fallback.json"
-    ${python3}/bin/python "$out/lib/skadi-qt-theme/compose.py" \
-      --output "$out/share/Kvantum/Skadi"
-    makeWrapper ${python3}/bin/python "$out/bin/skadi-qt-theme" \
-      --add-flags "$out/lib/skadi-qt-theme/compose.py"
+    library="$out/lib/skadi-qt-theme"
+    mkdir -p "$library"
+    cp Skadi.kvconfig "$library/"
+    cp ${skadi-theme-design}/share/skadi/fallback-palette.json "$library/fallback.json"
+    nu --no-config-file ${build} "$library/Skadi.kvconfig" "$library/fallback.json" "$out/share/Kvantum/Skadi"
     runHook postInstall
   '';
 
   meta = {
     description = "Custom wallpaper-reactive Skadi theme for Qt Widgets";
     platforms = lib.platforms.linux;
-    mainProgram = "skadi-qt-theme";
   };
 }

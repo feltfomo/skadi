@@ -15,6 +15,7 @@
       jvm-development
       lua-development
       nix-development
+      discord-phoenix
       screen-capture
       prismlauncher
       github-token

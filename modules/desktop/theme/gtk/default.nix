@@ -1,23 +1,18 @@
-{ lexicon, ... }:
+{ lexicon, themeSetup, ... }:
+let
+  setup = themeSetup {
+    name = "gtk";
+    script = ./config/theme-setup.nu;
+    arguments = pkgs: [ pkgs.skadi-gtk-theme ];
+  };
+in
 {
   skadi.packages.skadi-gtk-theme = ./_package.nix;
 
   den.aspects.gtk-theme = lexicon {
-    homeManager =
-      { pkgs, lib, ... }:
-      let
-        theme = pkgs.skadi-gtk-theme;
-      in
-      {
-        home.activation.skadiGtkTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${theme}/bin/skadi-gtk-apply
-        '';
-      };
+    inherit (setup) homeManager;
     theme =
       { pkgs, ... }:
-      let
-        theme = pkgs.skadi-gtk-theme;
-      in
       {
         id = "gtk";
         templates = [
@@ -30,7 +25,7 @@
           {
             subId = "gtk4";
             output = ".config/gtk-4.0/reactive.css";
-            reload = "${theme}/bin/skadi-gtk-apply";
+            reload = setup.command pkgs;
             placedAs = "gtk4.css";
             template = ./config/reactive-gtk4.css;
           }

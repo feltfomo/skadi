@@ -2,7 +2,7 @@
   fetchFromGitHub,
   runCommand,
   fetchurl,
-  python3,
+  nushell,
   palette,
   lib,
 }:
@@ -65,17 +65,20 @@ let
       hash = "sha256-x7NkXcjSgjcxe00Be8R7n/CadmB1gSLay2lKWoJVLCQ=";
     }
   ];
-  fontArguments = lib.concatMapStringsSep " " (
-    font: "--font ${toString font.weight} ${font.style} ${fontSource font.name font.hash}"
-  ) fonts;
+  fontList = builtins.toJSON (
+    map (font: {
+      inherit (font) weight style;
+      path = fontSource font.name font.hash;
+    }) fonts
+  );
 in
-runCommand "equibop-system24.css" { nativeBuildInputs = [ python3 ]; } ''
+runCommand "equibop-system24.css" { nativeBuildInputs = [ nushell ]; } ''
   set -euo pipefail
-  python ${./compose.py} \
+  nu --no-config-file ${./compose.nu} \
     --system24 ${system24} \
     --midnight ${midnight} \
     --font-license ${fontLicense} \
-    ${fontArguments} \
+    --fonts ${lib.escapeShellArg fontList} \
     --overrides ${./overrides.css} \
     --palette ${palette} \
     --output "$out"

@@ -106,7 +106,6 @@ in
     homeManager =
       { pkgs, ... }:
       let
-        python = pkgs.python3.withPackages (packages: [ packages.tomlkit ]);
         noctalia = import ./_package.nix { inherit inputs pkgs; };
         toml = inputs.lexicon.lib.toml { inherit pkgs; };
         declared =
@@ -126,8 +125,21 @@ in
         );
         session = pkgs.writeShellApplication {
           name = "noctalia-session";
+          runtimeInputs = with pkgs; [
+            coreutils
+            nushell
+            systemd
+            util-linux
+          ];
           text = ''
-            exec ${pkgs.systemd}/bin/systemd-cat --identifier=noctalia ${python}/bin/python ${./session.py} ${noctalia}/bin/noctalia ${baselines} "$@"
+            state="''${XDG_STATE_HOME:-$HOME/.local/state}"
+            mkdir -p "$state"
+            [ -d "$state/noctalia" ] || mkdir -m 700 "$state/noctalia"
+            lock="$state/noctalia/.history-migration.lock"
+            touch "$lock"
+            chmod 600 "$lock"
+            systemd-cat --identifier=noctalia flock "$lock" nu --no-config-file ${./session.nu} migrate "$state"
+            exec systemd-cat --identifier=noctalia nu --no-config-file ${./session.nu} start ${noctalia}/bin/noctalia ${baselines} "$@"
           '';
         };
         # the plugin stops a player with SIGTERM, which a paused mpvpaper can hang on, and the old

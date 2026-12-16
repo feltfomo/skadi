@@ -1,4 +1,12 @@
-{ lexicon, ... }:
+{ lexicon, themeSetup, ... }:
+let
+  # the palette hook only publishes; the kvantum theme the package ships covers the time before.
+  setup = themeSetup {
+    name = "qt";
+    script = import ./config/_library.nix ++ [ ./config/publish.nu ];
+    arguments = pkgs: [ pkgs.skadi-qt-theme ];
+  };
+in
 {
   skadi.packages.skadi-qt-theme = ./_package.nix;
 
@@ -57,13 +65,10 @@
 
     theme =
       { pkgs, ... }:
-      let
-        theme = pkgs.skadi-qt-theme;
-      in
       {
         id = "qt";
         output = ".config/qt-theme/palette.json";
-        reload = ''${theme}/bin/skadi-qt-theme --palette "$HOME/.config/qt-theme/palette.json" --config-home "$HOME/.config" --data-home "$HOME/.local/share"'';
+        reload = setup.command pkgs;
         template = ./config/reactive.json;
         placedAs = "qt.json";
       };

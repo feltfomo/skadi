@@ -49,7 +49,7 @@
           extest.enable = true;
           protontricks.enable = true;
           extraCompatPackages = with pkgs; [
-            proton-cachyos_x86_64_v3
+            proton-cachyos-bin_x86_64_v3
             proton-ge-bin
           ];
         };

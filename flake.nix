@@ -8,15 +8,11 @@
   nixConfig = {
     extra-substituters = [
       "https://noctalia.cachix.org"
-      "https://walker.cachix.org"
-      "https://walker-git.cachix.org"
       "https://hyprland.cachix.org"
       "https://cache.numtide.com"
     ];
     extra-trusted-public-keys = [
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-      "walker-git.cachix.org-1:vmC0ocfPWh0S/vRAQGtChuiZBTAe4wiKDeyyXM0/7pM="
-      "walker.cachix.org-1:fG8q+uAaMqhsMxWjwvk0IMb4mFPFLqHjuvfwQxE4oJM="
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
@@ -26,13 +22,6 @@
     arx = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "git+ssh://git@github.com/feltfomo/arx?ref=effort/client&rev=2af4a0391756f0d4d1ecc6fe5ceb4d842edf1a1c";
-    };
-    caelestia = {
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        quickshell.follows = "quickshell";
-      };
-      url = "github:caelestia-dots/shell";
     };
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     claude-operator = {
@@ -47,7 +36,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=557991522b480fec97851abda584378e93b2a0d5";
     };
-    den.url = "github:denful/den/v0.19.0";
+    den.url = "github:denful/den/v0.20.0";
     disko = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:nix-community/disko";
@@ -55,10 +44,6 @@
     dms = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:AvengeMedia/DankMaterialShell";
-    };
-    elephant = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:abenz1267/elephant";
     };
     enishi = {
       inputs.nixpkgs.follows = "nixpkgs";
@@ -75,7 +60,6 @@
       url = "github:nix-community/home-manager";
     };
     hyprland.url = "github:hyprwm/Hyprland?ref=v0.57.2";
-    illogical-impulse.url = "github:feltfomo/illogical-impulse-shell-nix";
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:vic/import-tree";
     lexicon = {
@@ -139,23 +123,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "git+ssh://git@github.com/feltfomo/pinax";
     };
-    quickshell = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:quickshell-mirror/quickshell";
-    };
     rex = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     };
     rex-rune.url = "github:shuv1337/rex-rune";
-    serpantinum = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:ilyamiro/serpantinum/9861a84d8a798dfd520102912db507773dc18971";
-    };
-    silent-sddm = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:uiriansan/SilentSDDM";
-    };
     sops-nix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:Mic92/sops-nix";
@@ -178,13 +150,6 @@
         xdg-desktop-portal-umbriel.follows = "xdg-desktop-portal-umbriel";
       };
       url = "github:noctalia-dev/umbriel";
-    };
-    walker = {
-      inputs = {
-        elephant.follows = "elephant";
-        nixpkgs.follows = "nixpkgs";
-      };
-      url = "github:abenz1267/walker";
     };
     xdg-desktop-portal-umbriel = {
       inputs.nixpkgs.follows = "nixpkgs";

@@ -20,10 +20,12 @@
         reload = pkgs.writeShellApplication {
           name = "ghostty-reload-theme";
           runtimeInputs = with pkgs; [
-            procps
+            coreutils
             glib
+            nushell
+            procps
           ];
-          text = "exec ${pkgs.python3}/bin/python ${./reload.py}";
+          text = "exec nu --no-config-file ${./reload.nu}";
         };
       in
       {

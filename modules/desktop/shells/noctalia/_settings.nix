@@ -1,4 +1,4 @@
-# every value here wins over what noctalia saved from its settings window; session.py drops saved
+# every value here wins over what noctalia saved from its settings window: session.nu drops saved
 # values for any key declared here.
 { lib }:
 let

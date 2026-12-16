@@ -1,26 +1,20 @@
-{ lexicon, ... }:
+{ lexicon, themeSetup, ... }:
+let
+  setup = themeSetup {
+    name = "equibop";
+    script = ./config/theme-setup.nu;
+  };
+in
 {
   den.aspects.equibop = lexicon {
     package = pkgs: pkgs.equibop;
-    homeManager =
-      { pkgs, lib, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
-      {
-        home.activation.equibopTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${setup}/bin/app-theme-setup equibop
-        '';
-      };
+    inherit (setup) homeManager;
     theme =
       { pkgs, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
       {
         id = "equibop";
         output = ".config/equibop/themes/reactive.theme.css";
-        reload = "${setup}/bin/app-theme-setup equibop";
+        reload = setup.command pkgs;
         template = ./config/reactive.css;
         transform = palette: pkgs.callPackage ./config/_system24.nix { inherit palette; };
       };

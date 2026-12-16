@@ -2,9 +2,14 @@
   lexicon,
   inputs,
   lib,
+  themeSetup,
   ...
 }:
 let
+  setup = themeSetup {
+    name = "zen-browser";
+    script = ./config/theme-setup.nu;
+  };
   # themed websites, each with a sheet in config/sites.
   sites =
     map
@@ -35,10 +40,8 @@ let
     pkgs:
     let
       twilight = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.twilight;
-      # Zen ignores SIGPIPE and inotifywait inherits that, so a dead reader wouldn't stop it. stdin
-      # closes however Zen ends, including a crash, which makes it the one stop signal. the helper
-      # exits with inotifywait, and the reader keeps out of stdout, so Zen sees EOF and can restart it.
-      # fd 3 is taken: Subprocess watches it for process exit.
+      # stdin closing is the only stop signal that survives a Zen crash, since inotifywait inherits
+      # Zen's ignored SIGPIPE. fd 3 belongs to Subprocess, which watches it for exit.
       paletteWatch = pkgs.writeShellApplication {
         name = "zen-palette-watch";
         runtimeInputs = with pkgs; [ inotify-tools ];
@@ -67,10 +70,8 @@ let
           };
         };
       };
-      # autoconfig is the only chrome-privileged hook that patches neither omni.ja nor the profile.
-      # wrapFirefox's extraPrefs can't deliver it: Zen's executable stays a symlink into the
-      # unwrapped package, so Gecko resolves its install directory there and never reads the
-      # wrapper's mozilla.cfg.
+      # autoconfig goes into the unwrapped package because Zen's binary is a symlink there, so Gecko
+      # never reads the wrapper's mozilla.cfg.
       unwrapped = twilight.unwrapped.overrideAttrs (old: {
         postInstall = (old.postInstall or "") + ''
           libDir="$out/lib/${twilight.unwrapped.libName}"
@@ -89,8 +90,8 @@ in
     inputs.home-manager.follows = "home-manager";
   };
 
-  # a parse error in skadi.cfg stops Zen at startup, and one in the module or a misplaced install only
-  # loses reloading without a sign, so neither shows up in a host build.
+  # a broken skadi.cfg stops Zen at startup and a broken module silently stops reloading, so both
+  # are checked here.
   perSystem =
     { pkgs, self', ... }:
     {
@@ -113,39 +114,24 @@ in
 
   den.aspects.zen-browser = lexicon {
     inherit package;
-    homeManager =
-      { pkgs, lib, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
-      {
-        home.activation.zenBrowserTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${setup}/bin/app-theme-setup zen-browser
-        '';
-      };
+    inherit (setup) homeManager;
     theme =
       { pkgs, ... }:
-      let
-        setup = pkgs.skadi-app-theme-setup;
-      in
       {
         id = "zen-browser";
-        templates = [
+        templates = map (template: template // { reload = setup.command pkgs; }) [
           {
             output = ".config/zen/theme/palette.css";
-            reload = "${setup}/bin/app-theme-setup zen-browser";
             template = ./config/reactive-palette.css;
           }
           {
             subId = "content";
             output = ".config/zen/theme/userContent.css";
-            reload = "${setup}/bin/app-theme-setup zen-browser";
             template = ./config/theme/userContent.css;
           }
           {
             subId = "chrome";
             output = ".config/zen/theme/userChrome.css";
-            reload = "${setup}/bin/app-theme-setup zen-browser";
             template = ./config/theme/userChrome.css;
           }
         ];

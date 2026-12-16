@@ -2,9 +2,13 @@ _: {
   perSystem = { pkgs, ... }: {
     packages.update-wooting = pkgs.writeShellApplication {
       name = "update-wooting";
-      runtimeInputs = [ pkgs.python3 ];
+      runtimeInputs = with pkgs; [
+        coreutils
+        curl
+        nushell
+      ];
       text = ''
-        exec python3 ${./_package/update.py} /etc/skadi/modules/hardware/wooting/_package/release.json
+        exec nu --no-config-file ${./_package/update.nu} /etc/skadi/modules/hardware/wooting/_package/release.json
       '';
     };
   };

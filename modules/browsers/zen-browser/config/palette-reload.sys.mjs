@@ -7,7 +7,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const PALETTE_WATCH = "@paletteWatch@";
 const SITE_DOCUMENTS = '@siteDocuments@';
-// matches app-theme-setup's reading of XDG_CONFIG_HOME, so both agree on the deployed theme.
+// read the same way as config/theme-setup.nu, so both find the same theme.
 const THEME_DIRECTORY = PathUtils.join(
   Services.env.get("XDG_CONFIG_HOME") ||
     PathUtils.join(Services.dirsvc.get("Home", Ci.nsIFile).path, ".config"),

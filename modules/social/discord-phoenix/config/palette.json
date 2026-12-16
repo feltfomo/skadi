@@ -1,0 +1,11 @@
+{
+  "primary": "{{ primary }}",
+  "on_primary": "{{ onPrimary }}",
+  "surface": "{{ surface }}",
+  "surface_container_low": "{{ surfaceContainerLow }}",
+  "surface_container": "{{ surfaceContainer }}",
+  "surface_container_high": "{{ surfaceContainerHigh }}",
+  "on_surface": "{{ onSurface }}",
+  "on_surface_variant": "{{ onSurfaceVariant }}",
+  "outline_variant": "{{ outlineVariant }}"
+}
