@@ -77,6 +77,8 @@
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;
+        # Apple's company ID: AirPods hold back noise control from a host that doesn't report it.
+        settings.General.DeviceID = "bluetooth:004C:0000:0000";
       };
       services.blueman.enable = true;
 
