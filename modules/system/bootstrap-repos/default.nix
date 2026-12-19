@@ -10,7 +10,7 @@ _: {
         "Projects/axiom-nix" = "git@github.com:feltfomo/axiom-nix.git";
         "Projects/lexicon" = "git@github.com:feltfomo/lexicon.git";
         "Projects/odyssey" = "git@github.com:feltfomo/odyssey.git";
-        "Projects/skills" = "git@github.com:feltfomo/skills.git";
+        "Projects/knack" = "git@github.com:feltfomo/knack.git";
         "Wallpapers" = "https://github.com/feltfomo/Wallpapers";
       };
       clone = pkgs.writeShellApplication {

@@ -64,41 +64,10 @@ in
           destinations = builtins.attrValues accounts;
         }
       ];
-    homeManager =
-      {
-        config,
-        pkgs,
-        ...
-      }:
-      let
-        # the keep-warm watcher runs from the skills checkout, so an edit applies without a rebuild.
-        # its README covers the rest.
-        keepWarm = "${config.home.homeDirectory}/Projects/skills/hooks/keep-warm.py";
-      in
-      {
-        imports = [ setup.homeManager ];
-
-        systemd.user.services.claude-keep-warm = {
-          Unit = {
-            Description = "Poke idle Claude Code agents before their prompt cache expires";
-            ConditionPathExists = keepWarm;
-          };
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${pkgs.python3}/bin/python3 -I ${keepWarm} watch";
-          };
-        };
-        # a 30 second tick lands every poke within 30 seconds of the watcher's 50 minute mark.
-        systemd.user.timers.claude-keep-warm = {
-          Unit.Description = "Run the Claude Code keep-warm watcher every 30 seconds";
-          Timer = {
-            OnBootSec = "30s";
-            OnUnitActiveSec = "30s";
-            AccuracySec = "1s";
-          };
-          Install.WantedBy = [ "timers.target" ];
-        };
-      };
+    # the keep-warm watcher is knack's, run from the store by knack's module (modules/dev/knack).
+    homeManager = {
+      imports = [ setup.homeManager ];
+    };
     theme =
       { pkgs, ... }:
       {

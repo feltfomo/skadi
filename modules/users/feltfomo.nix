@@ -54,6 +54,7 @@
       umbriel
       wooting
       enishi
+      knack
       devenv
       fuzzel
       heroic
