@@ -126,6 +126,26 @@ Rules(rules: [
         ])),
         do: Hold("stage by name: I often have more than one session in a repository"),
     ),
+    // shikumi's checkouts are colocated jj repositories; a git write there bypasses jj's workspaces and op log, which
+    // is how a phase once ran in a git worktree after the move to jj. reads such as git log, diff and status stay open.
+    Rule(
+        name: "shikumi is worked with jj",
+        on: "agent.command",
+        when: Some(All([
+            Field("project", Is("shikumi")),
+            Any([
+                Command("git worktree add*"),
+                Command("git commit*"),
+                Command("git add*"),
+                Command("git checkout*"),
+                Command("git switch*"),
+                Command("git merge*"),
+                Command("git rebase*"),
+                Command("git stash*"),
+            ]),
+        ])),
+        do: Hold("shikumi is worked with jj: use a jj workspace and jj describe, new and squash, never git writes (the jj skill)"),
+    ),
     // the rule that exists because an empty variable once turned a delete into rm -rf /home. `Command` reads only a
     // command actually run, so a search for the text "rm" doesn't trip it. its glob has no escape for a literal *, so
     // that one is a regex beside an rm that really runs. a line enishi can't read yields no commands, so a
