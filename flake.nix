@@ -62,6 +62,10 @@
     hyprland.url = "github:hyprwm/Hyprland?ref=v0.57.2";
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:vic/import-tree";
+    knack = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "git+ssh://git@github.com/feltfomo/knack";
+    };
     lexicon = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:feltfomo/lexicon";
@@ -90,6 +94,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:epireyn/niri-flake";
     };
+    nixcord.url = "github:4evy/nixcord";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     no-ai-slop = {
@@ -128,6 +133,10 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     };
     rex-rune.url = "github:shuv1337/rex-rune";
+    rscode = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:rokartur/rscode";
+    };
     sops-nix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:Mic92/sops-nix";
