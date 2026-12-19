@@ -56,6 +56,7 @@
       enishi
       knack
       devenv
+      rscode
       fuzzel
       heroic
       python
