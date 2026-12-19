@@ -176,7 +176,8 @@ def reconcile [path: path, defaults: record] {
 def "main start" [executable: path, baselines: path, profile: string, ...arguments: string] {
     # the baselines hold one file per profile declared in _settings.nix, so they are the list of profiles.
     let baseline = ($baselines | path join $"($profile).toml")
-    if ($baseline | path type) != "file" {
+    # linkFarm makes each baseline a symlink, and path type reports a link as "symlink" without following it.
+    if ($baseline | path expand | path type) != "file" {
         let profiles = (ls ($baselines | path join "*.toml" | into glob) | get name | path parse | get stem | sort | str join ", ")
         error make { msg: $"unknown profile '($profile)'; choose one of: ($profiles)" }
     }
