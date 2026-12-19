@@ -1,4 +1,9 @@
-{ lexicon, themeSetup, ... }:
+{
+  inputs,
+  lexicon,
+  themeSetup,
+  ...
+}:
 let
   setup = themeSetup {
     name = "discord-phoenix";
@@ -10,53 +15,25 @@ let
   };
 in
 {
-  # sunbird's installer owns phoenix in ~/.local; this gives it its libraries and the skadi theme.
+  flake-file.inputs.nixcord.url = "github:4evy/nixcord";
 
+  # discord phoenix with sunbird, built and pinned by nixcord, and the skadi theme sunbird reads.
+  # plugins stay managed in sunbird's settings, since nixcord writes them only when they're set here.
   den.aspects.discord-phoenix = lexicon {
-    nixos =
+    homeManager =
+      { config, ... }:
       {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      {
-        programs.nix-ld.libraries =
-          with pkgs;
-          [
-            # the gpui window and its gpu and audio backends.
-            libxkbcommon
-            vulkan-loader
-            wayland
-            libglvnd
-            libgbm
-            libva
-            fontconfig
-            freetype
-            libxcb
-            libpulseaudio
-            # libcef, which phoenix loads for web views.
-            alsa-lib
-            at-spi2-atk
-            at-spi2-core
-            atk
-            cairo
-            cups
-            dbus
-            expat
-            glib
-            libx11
-            libxcomposite
-            libxdamage
-            libxext
-            libxfixes
-            libxrandr
-            nspr
-            nss
-            pango
-          ]
-          # libcuda and libnvcuvid for hardware video, which only the driver ships.
-          ++ lib.optional (lib.elem "nvidia" config.services.xserver.videoDrivers) config.hardware.nvidia.package;
+        imports = [ inputs.nixcord.homeModules.nixcord ];
+        programs.nixcord = {
+          enable = true;
+          discord.phoenix = {
+            enable = true;
+            clientMod = "sunbird";
+          };
+        };
+        # nixcord's sunbird can't write its own autostart entry, so the login start comes from here.
+        xdg.configFile."autostart/com.discord.libdiscord.desktop".source =
+          "${config.programs.nixcord.finalPackage.phoenix}/share/applications/com.discord.libdiscord.desktop";
       };
     # sunbird polls the active theme file, so rewriting it is the whole reload.
     theme =
