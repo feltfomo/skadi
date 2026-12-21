@@ -1,5 +1,5 @@
-# every value here wins over what noctalia saved from its settings window: session.nu drops saved
-# values for any key declared here.
+# every value here wins over what noctalia saved from its settings window. session.nu drops the
+# saved value of any key declared here.
 { lib }:
 let
   # the see-through shell for compositors that blur behind it.
@@ -312,8 +312,8 @@ in
       };
       # hyprland shows claude usage per account with headroom rather than claude-operator.
       plugins.enabled = [
-        "ayagmar/headroom"
         "noctalia/mpvpaper"
+        "ayagmar/headroom"
       ];
       bar.default.start = [
         "workspaces"

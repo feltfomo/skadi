@@ -5,17 +5,17 @@ let
   name = "Skadi";
   directory = ".local/share/Steam/millennium/themes/${name}";
   palette = ./config/palette.css;
-  # client windows; a pattern is a window-title regex or a root class.
+  # client windows. a pattern is a window-title regex or a root class.
   windows = [
-    "^Steam$"
-    ".ModalDialogPopup"
-    ".friendsui-container"
-    ".ContextMenuPopup"
-    "Menu$"
-    "Supernav$"
-    "^notificationtoasts_"
     ".DesktopToastContainer"
+    ".friendsui-container"
+    "^notificationtoasts_"
     "^Sign in to Steam$"
+    ".ModalDialogPopup"
+    ".ContextMenuPopup"
+    "Supernav$"
+    "^Steam$"
+    "Menu$"
   ];
   # web pages, each themed by theme/web/<name>.scss. millennium matches url against the whole page
   # url, so a page left out (checkout, help, the cart) stays native.
@@ -40,7 +40,7 @@ let
     description = "Steam in the Skadi palette";
     version = "1.0.0";
     # a patch carries one stylesheet, so the palette gets its own. recolor.js refreshes it in client
-    # windows; steam's web pages block theme scripts, so they pick up a new palette on their next load.
+    # windows. steam's web pages block theme scripts, so they pick up a new palette on their next load.
     Patches =
       builtins.concatMap (pattern: [
         {
@@ -65,9 +65,9 @@ let
       ]) pages;
   };
   files = [
+    "recolor.js"
     "skin.json"
     "theme.css"
-    "recolor.js"
   ]
   ++ map sheetOf pages;
   themeFor =

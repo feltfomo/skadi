@@ -21,9 +21,9 @@
           name = "ghostty-reload-theme";
           runtimeInputs = with pkgs; [
             coreutils
-            glib
             nushell
             procps
+            glib
           ];
           text = "exec nu --no-config-file ${./reload.nu}";
         };

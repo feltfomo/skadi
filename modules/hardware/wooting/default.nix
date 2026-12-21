@@ -4,8 +4,8 @@ _: {
       name = "update-wooting";
       runtimeInputs = with pkgs; [
         coreutils
-        curl
         nushell
+        curl
       ];
       text = ''
         exec nu --no-config-file ${./_package/update.nu} /etc/skadi/modules/hardware/wooting/_package/release.json

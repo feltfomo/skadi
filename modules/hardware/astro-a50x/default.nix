@@ -5,15 +5,15 @@ _: {
   den.aspects.astro-a50x.nixos =
     { config, ... }:
     {
-      # what nixpkgs' hardware.xone sets, built from a patched xone: the base
-      # station reconnects whenever the headset leaves or returns, and
+      # the settings nixpkgs' hardware.xone makes, built from a patched xone.
+      # the base station reconnects whenever the headset leaves or returns.
       # upstream's probe resets it, keeps the audio interface claimed when it
-      # fails, and doesn't say which step failed. no dongle, so no dongle
-      # firmware.
+      # fails, and doesn't say which step failed. there's no dongle, so there's
+      # no dongle firmware.
       boot = {
         blacklistedKernelModules = [
-          "xpad"
           "mt76x2u"
+          "xpad"
         ];
         extraModulePackages = [
           (config.boot.kernelPackages.xone.overrideAttrs (old: {

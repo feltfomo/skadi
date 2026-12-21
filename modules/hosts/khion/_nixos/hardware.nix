@@ -9,12 +9,12 @@
 
   # hardware-specific kernel modules and platform
   boot.initrd.availableKernelModules = [
-    "nvme"
-    "xhci_pci"
-    "ahci"
     "usb_storage"
+    "xhci_pci"
     "usbhid"
     "sd_mod"
+    "nvme"
+    "ahci"
   ];
   boot.kernelModules = [ "kvm-amd" ];
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

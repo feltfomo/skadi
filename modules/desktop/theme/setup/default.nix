@@ -23,9 +23,9 @@
           pkgs.writeShellApplication {
             name = "${name}-theme-setup";
             runtimeInputs = with pkgs; [
+              util-linux
               coreutils
               nushell
-              util-linux
             ];
             text = ''
               state="''${XDG_STATE_HOME:-$HOME/.local/state}/skadi/theme-preferences"

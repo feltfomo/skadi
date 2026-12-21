@@ -86,7 +86,7 @@ in
       flake = false;
     };
     # path sources can't use a catalog's older release rows, so this stays on the last
-    # commit whose mpvpaper plugin fits Noctalia 5.3.0's plugin API 34
+    # commit whose mpvpaper plugin fits Noctalia 5.3.0's plugin API 34.
     noctalia-official-plugins = {
       url = "github:noctalia-dev/official-plugins/8c6b90fa92519bd2da1dd8b5f2cc940cce08367f";
       flake = false;
@@ -129,10 +129,10 @@ in
         session = pkgs.writeShellApplication {
           name = "noctalia-session";
           runtimeInputs = with pkgs; [
+            util-linux
             coreutils
             nushell
             systemd
-            util-linux
           ];
           text = ''
             state="''${XDG_STATE_HOME:-$HOME/.local/state}"

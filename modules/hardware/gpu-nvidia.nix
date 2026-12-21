@@ -36,15 +36,15 @@
       };
 
       boot.kernelParams = [
-        # nvidia drm fbdev keeps the early wayland handoff out of simpledrm
-        "nvidia-drm.fbdev=1"
         "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
         "nvidia.NVreg_TemporaryFilePath=/var/tmp"
+        # nvidia drm fbdev keeps the early wayland handoff out of simpledrm
+        "nvidia-drm.fbdev=1"
       ];
 
       boot.kernelModules = [ "nvidia-uvm" ]; # cuda
-      # early kms: plymouth ignores simpledrm, so without these the disk password prompt waits on
-      # a timeout, then draws at the firmware's mode until the driver loads after unlock.
+      # early kms. plymouth ignores simpledrm, so without these modules the disk password prompt
+      # waits on a timeout. it then draws at the firmware's mode until the driver loads after unlock.
       boot.initrd.kernelModules = [
         "nvidia_modeset"
         "nvidia_drm"

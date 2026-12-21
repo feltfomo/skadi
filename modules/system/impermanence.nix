@@ -26,7 +26,7 @@
       fileSystems."/persist".neededForBoot = true;
       fileSystems."/home".neededForBoot = true;
 
-      # root rollback replaces @ on every boot; keep the ledger on /persist.
+      # the root rollback replaces @ on every boot, so the ledger lives on /persist.
       lexicon.furnish.state = {
         path = "/persist/var/lib/furnish";
         durability = "durable";
@@ -101,20 +101,20 @@
       environment.persistence."/persist" = {
         hideMounts = true;
         directories = [
+          "/var/lib/systemd/coredump"
+          "/var/lib/bluetooth"
+          "/var/lib/nixos"
           "/etc/nixos"
           "/etc/skadi"
           "/var/log"
-          "/var/lib/bluetooth"
-          "/var/lib/systemd/coredump"
-          "/var/lib/nixos"
         ]
         ++ systemPersistence.directories;
         files = [
-          "/etc/machine-id"
-          "/etc/ssh/ssh_host_ed25519_key"
           "/etc/ssh/ssh_host_ed25519_key.pub"
-          "/etc/ssh/ssh_host_rsa_key"
+          "/etc/ssh/ssh_host_ed25519_key"
           "/etc/ssh/ssh_host_rsa_key.pub"
+          "/etc/ssh/ssh_host_rsa_key"
+          "/etc/machine-id"
         ]
         ++ systemPersistence.files;
       };

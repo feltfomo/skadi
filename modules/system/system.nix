@@ -22,7 +22,8 @@
         dates = "weekly";
         options = "--delete-older-than 30d";
       };
-      # hardlink dedup on a schedule; auto-optimise-store would slow every build
+      # this dedups the store with hardlinks on a schedule, because auto-optimise-store would slow
+      # every build
       nix.optimise.automatic = true;
       # builds and VM tests get the CPU and the disk only in the moments no normal process is waiting
       # for them, so a gate never stalls typing, audio or video. an open program that's only waiting
@@ -35,13 +36,13 @@
         device = "tmpfs";
         fsType = "tmpfs";
         options = [
-          "size=16G"
           "mode=0755"
+          "size=16G"
         ];
       };
       # btrfs commits every dirty page in one transaction, and a program's fsync waits for all of
       # it. capping dirty data keeps each commit small, so a save never waits behind gigabytes of
-      # someone else's writes; the default of a fifth of RAM let a gate queue several.
+      # someone else's writes. the default of a fifth of RAM let a gate queue several.
       boot.kernel.sysctl = {
         "vm.dirty_bytes" = 256 * 1024 * 1024;
         "vm.dirty_background_bytes" = 64 * 1024 * 1024;
@@ -77,14 +78,15 @@
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;
-        # Apple's company ID: AirPods hold back noise control from a host that doesn't report it.
+        # this is Apple's company ID. AirPods hold back noise control from a host that doesn't
+        # report it.
         settings.General.DeviceID = "bluetooth:004C:0000:0000";
       };
       services.blueman.enable = true;
 
       services.fstrim.enable = true;
 
-      # noto covers broad scripts and emoji; the nerd fonts cover terminal glyphs.
+      # noto covers most scripts and emoji. the nerd fonts cover terminal glyphs.
       fonts = {
         packages = with pkgs; [
           nerd-fonts.jetbrains-mono

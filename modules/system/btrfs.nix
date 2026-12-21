@@ -9,11 +9,11 @@
       # dynamic reclaim compacts data chunks with low usage, more eagerly as unallocated space runs
       # out, and periodic reclaim checks for them in the background rather than only on frees.
       systemd.tmpfiles.rules = [
-        "w /sys/fs/btrfs/*/allocation/data/dynamic_reclaim - - - - 1"
         "w /sys/fs/btrfs/*/allocation/data/periodic_reclaim - - - - 1"
+        "w /sys/fs/btrfs/*/allocation/data/dynamic_reclaim - - - - 1"
       ];
 
-      # a backstop for reclaim: a weekly balance of nearly empty data chunks, at idle priority.
+      # a weekly balance of nearly empty data chunks, at idle priority, backs up reclaim.
       systemd.services.btrfs-balance = {
         description = "Return nearly empty btrfs data chunks to unallocated space";
         serviceConfig = {

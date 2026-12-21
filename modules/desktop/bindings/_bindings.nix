@@ -208,8 +208,8 @@ let
                 check
                   (
                     !(builtins.elem entry.action.kind [
-                      "window.drag"
                       "window.resize"
+                      "window.drag"
                     ])
                     || entry.chord.isMouse
                   )

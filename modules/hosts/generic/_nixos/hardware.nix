@@ -1,19 +1,19 @@
 { lib, modulesPath, ... }:
 {
-  # placeholder. skadi-install overwrites this with `nixos-generate-config
-  # --show-hardware-config` for the real target at install time. committed only
-  # so `nix flake check` can evaluate nixosConfigurations.generic; kept minimal +
-  # plain UEFI/x86_64. test-only console/keyfile hooks live in ./vm-test-hooks.nix,
-  # not here, so the regenerated file stays pure.
+  # a placeholder. skadi-install overwrites this with `nixos-generate-config
+  # --show-hardware-config` for the real target at install time. it's committed
+  # only so `nix flake check` can evaluate nixosConfigurations.generic, and it
+  # stays a minimal, plain UEFI x86_64 host. the test-only console and keyfile
+  # hooks live in ./vm-test-hooks.nix, so the regenerated file stays pure.
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
   boot.initrd.availableKernelModules = [
-    "nvme"
-    "xhci_pci"
-    "ahci"
     "usb_storage"
+    "xhci_pci"
     "usbhid"
     "sd_mod"
     "sr_mod"
+    "nvme"
+    "ahci"
   ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ ];

@@ -12,12 +12,12 @@
 
   # hardware-specific kernel modules and platform
   boot.initrd.availableKernelModules = [
-    "xhci_pci"
-    "nvme"
-    "usb_storage"
-    "sd_mod"
-    "sdhci_pci"
     "rtsx_usb_sdmmc"
+    "usb_storage"
+    "sdhci_pci"
+    "xhci_pci"
+    "sd_mod"
+    "nvme"
   ];
   boot.kernelModules = [ "kvm-intel" ];
   # early kms, so plymouth draws the disk password prompt at the panel's native mode.
