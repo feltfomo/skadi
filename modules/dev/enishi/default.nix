@@ -75,6 +75,9 @@
               ];
               workspace_idle_ms = 600000;
             };
+            # each role's template is the slash command that starts it, written once, in knack's skill table.
+            # the first machine holds the roles, so only khion's copy of this counts
+            roles = lib.mapAttrs (_: template: { inherit template; }) inputs.knack.lib.roles;
             projects.odyssey = {
               priority = 100;
               heavy = [ "^devenv test" ];
