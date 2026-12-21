@@ -9,7 +9,7 @@
   # the recorder's build, pinned by rev in the url so a lock update for discovery never moves it.
   # a recorder restart drops seconds of the week's data, so it moves only when this rev is edited
   flake-file.inputs.ct-terminal-recorder = {
-    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=557991522b480fec97851abda584378e93b2a0d5";
+    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=8dd4002eaa5219c66affccebdaeeac195ad99b5c";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -38,6 +38,8 @@
         };
         services.ct-terminal = {
           enable = true;
+          # every user manager on the host gets the user units; only this one runs them
+          user = "feltfomo";
           package = inputs.ct-terminal-recorder.packages.${system}.default;
           discovery = {
             enable = true;
@@ -48,8 +50,9 @@
             enable = true;
             package = inputs.ct-terminal.packages.${system}.default;
             predictKeyFile = config.sops.secrets.${predictKey}.path;
-            # the default 20 GB holds about six days; a weekly review reads a full week of books
-            budgetGb = 50;
+            # the default 20 GB holds about six days. the books grow about 3 GB a day, and the
+            # analysis reads them from the scanner's first day
+            budgetGb = 100;
           };
         };
       };
