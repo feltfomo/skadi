@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, lexicon, ... }:
 {
   den.aspects.grandpa = {
     # omit primary-user to keep this account out of wheel and networkmanager.
@@ -81,7 +81,6 @@
           win10-cursors
           zed-editor
         ];
-        home.file.".icons/Win10OS".source = "${pkgs.win10-cursors}/share/icons/Win10OS";
 
         # seed writable preferences once so settings changes survive rebuilds.
         home.activation.plasmaDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -147,5 +146,16 @@
           Install.WantedBy = [ "default.target" ];
         };
       };
+  }
+  // lexicon {
+    # win10-cursors is in home.packages, so useUserPackages puts it in this profile.
+    furnish.links =
+      { user, ... }:
+      [
+        {
+          source = "/etc/profiles/per-user/${user.name}/share/icons/Win10OS";
+          destination = ".icons/Win10OS";
+        }
+      ];
   };
 }
