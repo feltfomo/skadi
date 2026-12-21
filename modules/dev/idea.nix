@@ -1,6 +1,6 @@
 { lexicon, ... }:
 {
   den.aspects.idea = lexicon {
-    package = pkgs: pkgs.jetbrains.idea;
+    package = pkgs: pkgs.intellij-idea;
   };
 }
