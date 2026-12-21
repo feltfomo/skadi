@@ -144,7 +144,7 @@ Rules(rules: [
                 Command("git stash*"),
             ]),
         ])),
-        do: Hold("shikumi is worked with jj: use a jj workspace and jj describe, new and squash, never git writes (the jj skill)"),
+        do: Hold("shikumi is worked with jj: use a jj workspace and jj describe, new and squash, never git writes (the version-control skill)"),
     ),
     // the rule that exists because an empty variable once turned a delete into rm -rf /home. `Command` reads only a
     // command actually run, so a search for the text "rm" doesn't trip it. its glob has no escape for a literal *, so
