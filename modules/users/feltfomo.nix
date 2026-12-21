@@ -18,6 +18,7 @@
       discord-phoenix
       screen-capture
       prismlauncher
+      save-garage
       github-token
       claude-code
       ct-terminal
