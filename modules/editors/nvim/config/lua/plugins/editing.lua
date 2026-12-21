@@ -1,7 +1,6 @@
 return {
 	{
 		"nvim-mini/mini.surround",
-		branch = "stable",
 		event = "VeryLazy",
 		opts = {
 			mappings = {
@@ -38,7 +37,6 @@ return {
 	},
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
-		branch = "main",
 		event = "VeryLazy",
 		opts = { select = { lookahead = true }, move = { set_jumps = true } },
 		config = function(_, opts)

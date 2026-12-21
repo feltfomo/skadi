@@ -1,31 +1,7 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
-	branch = "main",
-	build = ":TSUpdate",
+	-- Nix builds the parsers listed in modules/editors/nvim/_plugins/default.nix.
 	config = function()
-		require("nvim-treesitter").install({
-			"markdown_inline",
-			"markdown",
-			"kotlin",
-			"luadoc",
-			"python",
-			"vimdoc",
-			"query",
-			"bash",
-			"diff",
-			"java",
-			"json",
-			"rust",
-			"toml",
-			"yaml",
-			"cpp",
-			"lua",
-			"nix",
-			"nu",
-			"vim",
-			"c",
-		})
-
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = "*",
 			callback = function()

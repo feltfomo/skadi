@@ -1,41 +1,22 @@
--- bootstrap lazy.nvim itself (self-managed git clone, the standard lazy
--- recipe), then hand it every spec under lua/plugins/. plugin sources stay
--- self-managed for now -- swap this for nix-supplied vimPlugins store paths
--- once the actual plugin list settles.
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.uv.fs_stat(lazypath) then
-	local out = vim.fn.system({
-		"git",
-		"clone",
-		"--filter=blob:none",
-		"https://github.com/folke/lazy.nvim.git",
-		"--branch=stable",
-		lazypath,
-	})
-	if vim.v.shell_error ~= 0 then
-		vim.api.nvim_echo({
-			{ "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-			{ out, "WarningMsg" },
-		}, true, {})
-		vim.fn.getchar()
-		os.exit(1)
-	end
+-- Nix builds every plugin, lazy.nvim included, into one directory, and the nvim wrapper passes
+-- its path. lazy.nvim only loads and configures the plugins. it never clones or updates them.
+local plugins = vim.env.NVIM_PLUGIN_DIR
+if not plugins then
+	vim.api.nvim_echo({
+		{ "NVIM_PLUGIN_DIR is unset: this nvim isn't the skadi wrapper, so no plugins are loaded.", "WarningMsg" },
+	}, true, {})
+	return
 end
-vim.opt.rtp:prepend(lazypath)
-
-local spec = { { import = "plugins" } }
-local lock = vim.fn.stdpath("config") .. "/lazy-lock.json"
-if vim.fn.filereadable(lock) == 1 then
-	for name, pin in pairs(vim.json.decode(table.concat(vim.fn.readfile(lock), "\n"))) do
-		spec[#spec + 1] = { name, commit = pin.commit, optional = true }
-	end
-end
+vim.opt.rtp:prepend(plugins .. "/lazy.nvim")
 
 require("lazy").setup({
-	spec = spec,
-	-- Furnish deploys immutable config files; Lazy writes its working lock in state.
+	spec = { { import = "plugins" } },
+	-- an empty pattern matches every plugin, so each one resolves to `<plugins>/<name>`.
+	dev = { path = plugins, patterns = { "" }, fallback = false },
+	install = { missing = false },
+	rocks = { enabled = false },
+	-- Furnish deploys the config read-only, so lazy's lock stays in state.
 	lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
-	install = { colorscheme = { "habamax" } },
 	checker = { enabled = false },
 	ui = { border = "single" },
 })

@@ -19,8 +19,7 @@ Projects can override the JVM defaults with `KOTLIN_LSP_DIR` and
 changing directories or opening the task picker does not load a new environment
 into an existing editor. Language servers are enabled only when their commands
 are on `PATH` at startup. After activating a changed system configuration, start a
-new login session to load the default environment variables, then run `:Lazy sync`
-and restart Neovim to install the pinned plugins.
+new login session to load the default environment variables, then restart Neovim.
 
 ## Finding your place
 
@@ -183,19 +182,23 @@ LSP semantic tokens share those roles. Wallpaper reloads regenerate both.
 
 ## Maintenance
 
-Neo-tree comes from Nix with a source patch that preserves loaded sibling
-directories when grouping package paths. Lazy loads that copy through
-`NVIM_NEO_TREE_DIR`. Its upstream revision stays in `lazy-lock.json`; changing
-it also requires updating the source hash in `pkgs/neo-tree/default.nix` and
-checking that the grouping patch still applies.
-Nix generates its help tags in a separate help directory, which Neovim adds
-to its runtime path so Lazy's sync doesn't write into the immutable plugin.
+Nix builds every plugin, lazy.nvim included, into one directory that the `nvim`
+wrapper passes in `NVIM_PLUGIN_DIR`. Lazy loads and configures plugins from there
+and never clones or updates them, so `:Lazy sync` and `:Lazy update` don't apply.
+Plugin versions follow the nixpkgs revision in `flake.lock`, and updating that
+input updates them. An `nvim` started without the wrapper loads no plugins.
 
-`lazy-lock.json` records the plugin revisions used by this config. Lazy reads
-those commits as plugin constraints and writes its mutable working lock to
-the state directory, since Furnish deploys immutable configuration files.
-To upgrade a plugin, update its recorded commit and validate it before
-running `:Lazy sync`. Project shells and the selected development aspects own
+The plugin list and the Tree-sitter parsers are in
+`modules/editors/nvim/_plugins/default.nix`. To add a plugin, add its spec under
+`lua/plugins/` and its name, the repository's basename, to that list. The
+`nvim-plugins` flake check fails when a spec names a plugin Nix doesn't build,
+when Nix builds one no spec uses, or when a parser doesn't load.
+
+Most plugins come from nixpkgs. gradle.nvim and kotlin.nvim aren't packaged
+there, so the same file pins their commits and source hashes. Neo-tree carries a
+source patch that preserves loaded sibling directories when grouping package
+paths; after a nixpkgs update moves neo-tree, the build fails if the patch no
+longer applies. Project shells and the selected development aspects own
 language servers and debugger binaries.
 
 The official Kotlin server is an EAP build. The pinned version 263.7084.0

@@ -3,17 +3,16 @@
   den,
   ...
 }:
+let
+  plugins = pkgs: pkgs.callPackage ./_plugins { };
+in
 {
-  # lazy.nvim clones plugins until the plugin list is stable enough to pin in nix.
   den.aspects.nvim = {
     includes = [ den.aspects.devenv ];
   }
   // lexicon {
     package =
       pkgs:
-      let
-        neoTree = pkgs.callPackage ./_neo-tree { };
-      in
       pkgs.symlinkJoin {
         name = "neovim-with-deps";
         nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -27,7 +26,7 @@
         ];
         postBuild = ''
           wrapProgram "$out/bin/nvim" \
-            --set NVIM_NEO_TREE_DIR "${neoTree}"
+            --set NVIM_PLUGIN_DIR "${plugins pkgs}"
         '';
       };
     furnish.directories = [
@@ -43,4 +42,25 @@
       template = ./config/colors/theme-templates/palette.lua;
     };
   };
+
+  # without this check, a spec naming a plugin Nix doesn't build fails only at startup. a parser
+  # built for another nvim fails only when its first buffer opens.
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.nvim-plugins =
+        pkgs.runCommand "nvim-plugins"
+          {
+            nativeBuildInputs = [ pkgs.neovim ];
+            NVIM_PLUGIN_DIR = plugins pkgs;
+          }
+          ''
+            export XDG_CONFIG_HOME="$TMPDIR/config" XDG_DATA_HOME="$TMPDIR/data"
+            export XDG_STATE_HOME="$TMPDIR/state" XDG_CACHE_HOME="$TMPDIR/cache"
+            mkdir -p "$XDG_CONFIG_HOME"
+            cp -r ${./config} "$XDG_CONFIG_HOME/nvim"
+            nvim --headless "+luafile ${./check-plugins.lua}"
+            touch "$out"
+          '';
+    };
 }

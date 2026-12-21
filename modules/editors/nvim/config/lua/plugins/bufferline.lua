@@ -1,6 +1,5 @@
 return {
 	"akinsho/bufferline.nvim",
-	version = "*",
 	event = "VeryLazy",
 	dependencies = { "echasnovski/mini.icons" },
 	opts = {
@@ -24,7 +23,7 @@ return {
 				},
 			},
 		},
-		-- bufferline derives its own shades, so every state is pointed back at the theme's tabline
+		-- bufferline derives its own shades, so this points every state back at the theme's tabline
 		highlights = function(defaults)
 			if vim.g.colors_name ~= "reactive" then
 				return {}
