@@ -143,9 +143,24 @@
       # the same identity as git's, so commits jj pushes to GitHub read as the same author.
       programs.jujutsu = {
         enable = true;
-        settings.user = {
-          name = "feltfomo";
-          email = "241195017+feltfomo@users.noreply.github.com";
+        settings = {
+          user = {
+            name = "feltfomo";
+            email = "241195017+feltfomo@users.noreply.github.com";
+          };
+          revset-aliases."trunk()" =
+            ''coalesce(present(main@origin), latest(remote_bookmarks(exact:"main")), root())'';
+          # an agent has no terminal to edit in, so its jj fails at once and says what to pass.
+          "--scope" = [
+            {
+              "--when".environments = [ "CLAUDECODE=1" ];
+              ui.editor = [
+                "sh"
+                "-c"
+                "echo 'this jj command wants an editor, and an agent has none: give the message with -m' >&2; exit 1"
+              ];
+            }
+          ];
         };
       };
 
