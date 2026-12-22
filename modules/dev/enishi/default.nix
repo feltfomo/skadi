@@ -58,7 +58,9 @@
               }
             ];
             queue = {
-              light_capacity = 2;
+              # the disk bounds this, and not the cores. at four on khion, several linkers at once filled
+              # vm.dirty_bytes and everything that writes stalled 17% of the time, against 0.4% at two
+              light_capacity = lib.mkDefault 2;
               aging_limit_ms = 1800000;
               default_estimate_ms = 600000;
               # a nix build's work runs in the nix daemon, outside what enishi reads of the gate, so its own
