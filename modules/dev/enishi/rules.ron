@@ -40,6 +40,8 @@ Rules(rules: [
                 Command("cargo nextest*"),
                 Command("cargo clippy*"),
                 Command("nix build*"),
+                // enishi's own test command, which runs `cargo nextest` inside its dev shell
+                Command("enishi-test*"),
                 // every other registry step, such as `devenv tasks run nix:check nix:integration-test`
                 Command("devenv*tasks run*"),
             ]),
