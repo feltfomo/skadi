@@ -41,9 +41,10 @@ in
         paths = [ claude ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         # the github plugin reads GITHUB_PERSONAL_ACCESS_TOKEN. reading the secret at launch keeps
-        # it out of other shells.
+        # it out of other shells. NO_FLICKER keeps fullscreen on, which the `tui` setting alone doesn't.
         postBuild = ''
           wrapProgram "$out/bin/claude" \
+            --set-default CLAUDE_CODE_NO_FLICKER 1 \
             --run 'if [ -r /run/secrets/github-token ]; then export GITHUB_PERSONAL_ACCESS_TOKEN="$(< /run/secrets/github-token)"; fi'
           mkdir -p "$out/share/fish/vendor_completions.d"
         ''
