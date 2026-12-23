@@ -9,7 +9,7 @@
   # the recorder's build, pinned by rev in the url so a lock update for discovery never moves it.
   # a recorder restart drops seconds of the week's data, so it moves only when this rev is edited
   flake-file.inputs.ct-terminal-recorder = {
-    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=8dd4002eaa5219c66affccebdaeeac195ad99b5c";
+    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=07be61dd7a4c3cccb9ebc92b89e7aee213f5408c";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
