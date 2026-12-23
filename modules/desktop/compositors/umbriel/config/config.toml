@@ -106,6 +106,14 @@ blur_ignore_alpha = 0.4
 blur_optimized = false
 dim_behind = 0.4
 
+# pinax's bar and what opens from it. a grown island stands over windows, and the cached blur only knows the
+# wallpaper. the low cutoff keeps the blur at low opacity.
+[[layer_rule]]
+match.namespace = "^pinax-(bar|popover)$"
+blur = true
+blur_ignore_alpha = 0.1
+blur_optimized = false
+
 # blur only shows through a translucent window, so every window takes hyprland's 0.70 opacity.
 [[window_rule]]
 blur = true
