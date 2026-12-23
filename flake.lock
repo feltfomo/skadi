@@ -303,11 +303,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797905418,
-        "narHash": "sha256-ttZGJjQ9tYB3RXgd2SJkOvl4NOQWd/GiburCeFM0Xdo=",
+        "lastModified": 1797999302,
+        "narHash": "sha256-MTt/BckgrSgOtu7+PBLvGA6SHb4ckiTQEufAoDreD9U=",
         "ref": "refs/heads/main",
-        "rev": "790b3072782b866defc0403ad6feb5f28768419b",
-        "revCount": 205,
+        "rev": "1c263a801b979dec16b9f189e224f749029e42e0",
+        "revCount": 226,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/enishi"
       },
@@ -1035,11 +1035,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797914988,
-        "narHash": "sha256-+2hU9DXc5VyZ98OiNgxB0I/GBNSjMn66HkkutNDLWhI=",
+        "lastModified": 1797939593,
+        "narHash": "sha256-Y6n9hqlJDcJg5C9cd+ZSqiwQYA754XQ8S2GHTVWSW4A=",
         "ref": "refs/heads/main",
-        "rev": "9ae09d5500aa4fd7690d9eb581dd190c8875b7b1",
-        "revCount": 223,
+        "rev": "1e212cd53e6a9456d3428295407305271c463afb",
+        "revCount": 233,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/knack"
       },
