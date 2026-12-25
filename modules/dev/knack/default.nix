@@ -38,6 +38,7 @@ in
       {
         imports = [ inputs.knack.nixosModules.default ];
         programs.knack.enable = true;
+        programs.knack.plans = "Documents/Plans";
       };
   };
 }
