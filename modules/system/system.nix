@@ -20,7 +20,7 @@
       nix.gc = {
         automatic = true;
         dates = "weekly";
-        options = "--delete-older-than 30d";
+        options = "--delete-older-than 7d";
       };
       # this dedups the store with hardlinks on a schedule, because auto-optimise-store would slow
       # every build
