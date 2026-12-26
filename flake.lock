@@ -146,11 +146,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798000566,
-        "narHash": "sha256-W8yMWxryGW5IezDv27dQPZUK7LzAZslatL4HZFVb+qQ=",
+        "lastModified": 1798199772,
+        "narHash": "sha256-pW9+yNFVQtT/uchaVT5vsGMBYB1x2xaTS1LZ06L4Gfw=",
         "ref": "refs/heads/master",
-        "rev": "d0351d4e9ce9fb43ac489fd9fce6b6aa2dd0916c",
-        "revCount": 26,
+        "rev": "a33c2ea74427bb3149ee7821d6f1391e0678dbc1",
+        "revCount": 27,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       },
@@ -166,15 +166,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797992802,
-        "narHash": "sha256-Y7Ms/UwnxPigxPIThpgio/O++3wR0B8fZNlgEEWd0wI=",
-        "rev": "07be61dd7a4c3cccb9ebc92b89e7aee213f5408c",
-        "revCount": 25,
+        "lastModified": 1798199772,
+        "narHash": "sha256-pW9+yNFVQtT/uchaVT5vsGMBYB1x2xaTS1LZ06L4Gfw=",
+        "rev": "a33c2ea74427bb3149ee7821d6f1391e0678dbc1",
+        "revCount": 27,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       },
       "original": {
-        "rev": "07be61dd7a4c3cccb9ebc92b89e7aee213f5408c",
+        "rev": "a33c2ea74427bb3149ee7821d6f1391e0678dbc1",
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/ct-terminal"
       }
@@ -1731,11 +1731,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798172564,
-        "narHash": "sha256-IiuGZkQSwZIEo74gQC7MrDS7iuW5c4eJlB40IUYnlAc=",
+        "lastModified": 1798249600,
+        "narHash": "sha256-ykU6gphICvftcnzu+Ve5dn6u+yCR9Bx0HSKJdDxsDgI=",
         "ref": "refs/heads/main",
-        "rev": "9f8b7b254f7026a291d63f568dc02a5bc95a7420",
-        "revCount": 260,
+        "rev": "3e723474f5da6eba427fec6f885ad516bba3c27f",
+        "revCount": 381,
         "type": "git",
         "url": "ssh://git@github.com/feltfomo/pinax"
       },

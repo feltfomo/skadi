@@ -9,7 +9,7 @@
   # the recorder's build, pinned by rev in the url so a lock update for discovery never moves it.
   # a recorder restart drops seconds of the week's data, so it moves only when this rev is edited
   flake-file.inputs.ct-terminal-recorder = {
-    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=07be61dd7a4c3cccb9ebc92b89e7aee213f5408c";
+    url = "git+ssh://git@github.com/feltfomo/ct-terminal?rev=a33c2ea74427bb3149ee7821d6f1391e0678dbc1";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -36,6 +36,8 @@
           method = "paste";
           prompt = "predict.fun read-only API key (developers.predict.fun, app tokens)";
         };
+        # the desktop app, a viewer over the recorder's files
+        environment.systemPackages = [ inputs.ct-terminal.packages.${system}.gui ];
         services.ct-terminal = {
           enable = true;
           # every user manager on the host gets the user units; only this one runs them
