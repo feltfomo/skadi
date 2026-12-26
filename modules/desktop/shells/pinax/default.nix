@@ -9,11 +9,15 @@
   den.aspects.pinax = lexicon {
     package = pkgs: inputs.pinax.packages.${pkgs.stdenv.hostPlatform.system}.default;
     homeManager =
-      { pkgs, ... }:
+      { config, pkgs, ... }:
       {
+        # pinax fills the color templates that lexicon writes for noctalia
+        xdg.configFile."pinax/templates".source =
+          config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/noctalia";
+
         # a unit lets a rebuild replace the running service, which `pinax toggle` never would
         systemd.user.services.pinax = {
-          Unit.Description = "Pinax desktop panel";
+          Unit.Description = "Pinax desktop shell";
           Service = {
             ExecStart = "${inputs.pinax.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pinax serve";
             # wl-copy stays in this cgroup to serve the clipboard, and has to survive a restart
@@ -28,7 +32,7 @@
       id = "pinax";
       output = ".config/pinax/theme.toml";
       # pinax reads arx's palette tables, token for token, and polls the file, so no reload hook is needed
-      template = ../theme/arx/config/theme.toml;
+      template = ../../theme/arx/config/theme.toml;
     };
   };
 }

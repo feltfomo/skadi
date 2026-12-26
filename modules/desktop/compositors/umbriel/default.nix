@@ -19,7 +19,6 @@ let
     pkgs: hostName:
     (inputs.lexicon.lib.toml { inherit pkgs; }).generate "umbriel-autostart.toml" {
       general.autostart = [
-        "noctalia-session umbriel"
         # pinax reads the session's compositor variables, so it restarts with every login.
         "systemctl --user restart pinax"
         "wl-paste --type text --watch cliphist store"

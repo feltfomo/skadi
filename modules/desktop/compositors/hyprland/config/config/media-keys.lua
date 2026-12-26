@@ -10,12 +10,12 @@ local held = { locked = true, repeating = true }
 local locked = { locked = true }
 
 local keys = {
-	{ "XF86AudioRaiseVolume", "noctalia msg volume-up", held },
-	{ "XF86AudioLowerVolume", "noctalia msg volume-down", held },
-	{ "XF86AudioMute", "noctalia msg volume-mute", locked },
-	{ "XF86AudioPlay", "noctalia msg media toggle", locked },
-	{ "XF86AudioNext", "noctalia msg media next", locked },
-	{ "XF86AudioPrev", "noctalia msg media previous", locked },
+	{ "XF86AudioRaiseVolume", "pinax volume up", held },
+	{ "XF86AudioLowerVolume", "pinax volume down", held },
+	{ "XF86AudioMute", "pinax volume mute", locked },
+	{ "XF86AudioPlay", "pinax media toggle", locked },
+	{ "XF86AudioNext", "pinax media next", locked },
+	{ "XF86AudioPrev", "pinax media previous", locked },
 }
 
 for _, key in ipairs(keys) do

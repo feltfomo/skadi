@@ -7,7 +7,6 @@ hl.on("hyprland.start", function()
 		"wl-paste --type text --watch cliphist store",
 		"systemctl --user restart audio-opacity",
 		"systemctl --user restart pinax",
-		"noctalia-session hyprland",
 		"pypr",
 	}
 

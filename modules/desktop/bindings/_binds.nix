@@ -95,36 +95,17 @@ keys.define {
       ];
       action = actions.workspace.selectSlot 10;
     })
-    (keys.bind "SUPER + comma" (
-      # the shell owns this window, and it can reopen a hidden one behind pypr's back
-      keys.native {
-        hyprland.exec = "noctalia msg settings-toggle";
-        mango = {
-          command = "toggle_named_scratchpad";
-          arguments = [
-            "dev.noctalia.Noctalia"
-            "none"
-            "noctalia msg settings-open"
-          ];
-        };
-        umbriel.exec = "noctalia msg settings-toggle";
-      }
-    ))
+    (keys.bind "SUPER + comma" (actions.exec "pinax toggle settings"))
 
     (keys.bind "SUPER + Page_Down" (actions.workspace.step "down"))
     (keys.bind "SUPER + Page_Up" (actions.workspace.step "up"))
 
     # audio binds
-    (keys.bind [ "SUPER + SHIFT + comma" "SUPER + SHIFT + minus" ] (
-      actions.exec "noctalia msg volume-down"
-    ))
-    (keys.bind [ "SUPER + SHIFT + period" "SUPER + SHIFT + equal" ] (
-      actions.exec "noctalia msg volume-up"
-    ))
+    (keys.bind [ "SUPER + SHIFT + comma" "SUPER + SHIFT + minus" ] (actions.exec "pinax volume down"))
+    (keys.bind [ "SUPER + SHIFT + period" "SUPER + SHIFT + equal" ] (actions.exec "pinax volume up"))
 
     # wallpaper binds
-    (keys.bind "SUPER + SHIFT + w" (actions.exec "noctalia msg panel-toggle noctalia/mpvpaper:picker"))
-    (keys.bind "SUPER + w" (actions.exec "noctalia msg panel-toggle wallpaper"))
+    (keys.bind [ "SUPER + w" "SUPER + SHIFT + w" ] (actions.exec "pinax toggle wallpaper"))
 
     # layout binds
     (keys.bind "SUPER + CTRL + d" (actions.layout.select "dwindle"))
@@ -145,26 +126,17 @@ keys.define {
     (keys.bind "SUPER + CTRL + m" (actions.layout.select "master"))
 
     # general shell binds i guess idk
-    (keys.bind "SUPER + Space" (
-      # pinax has adapters for hyprland and umbriel only
-      keys.native {
-        hyprland.exec = "pinax toggle launcher";
-        mango.exec = "noctalia msg panel-toggle launcher";
-        umbriel.exec = "pinax toggle launcher";
-      }
-    ))
-    (keys.bind "SUPER + c" (
-      keys.native {
-        hyprland.exec = "pinax toggle clipboard";
-        mango.exec = "noctalia msg panel-toggle clipboard";
-        umbriel.exec = "pinax toggle clipboard";
-      }
-    ))
-    (keys.bind "ALT + Tab" (actions.exec "noctalia msg window-switcher"))
+    (keys.bind "SUPER + Space" (actions.exec "pinax toggle launcher"))
+    (keys.bind "SUPER + c" (actions.exec "pinax toggle clipboard"))
+    (keys.bind "SUPER + p" (actions.exec "pinax toggle palette"))
+    (keys.bind "SUPER + g" (actions.exec "pinax toggle agents"))
+    (keys.bind "SUPER + n" (actions.exec "pinax toggle home"))
+    # pinax can't list mango's windows yet, so there it opens empty
+    (keys.bind "ALT + Tab" (actions.exec "pinax toggle windows"))
 
     # screenshot sutff
-    (keys.bind "Print" (actions.exec "noctalia msg screenshot-region"))
-    (keys.bind "SUPER + a" (actions.exec "noctalia msg annotate"))
+    (keys.bind "Print" (actions.exec "pinax screenshot region"))
+    (keys.bind "SUPER + a" (actions.exec "pinax annotate"))
 
     # scroller binds
     (keys.bind {

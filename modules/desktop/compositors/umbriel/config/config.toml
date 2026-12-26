@@ -47,12 +47,12 @@ saturation = 1.1
 [keybinds]
 # a game or remote desktop can take every shortcut, and this one stays available to take them back.
 "Super+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
-"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
-"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
-"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
-"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
-"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioRaiseVolume" = { action = "spawn pinax volume up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn pinax volume down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn pinax volume mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn pinax media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn pinax media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn pinax media previous", allow_when_locked = true }
 "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
 "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
 
@@ -96,20 +96,19 @@ blur_optimized = true
 match.namespace = "^noctalia-wallpaper$"
 blur = false
 
-# pinax's panel, matching its hyprland rule: blur behind it and dim the rest of the screen. its surface
-# covers the output, so the cutoff keeps the blur off the clear pixels and the drawn shadows (0.34 alpha at
-# most) while still blurring under the frame (0.75).
+# pinax's panel: blur behind it and dim the rest of the screen. its surface covers the output, and umbriel
+# blurs only the frame pinax asks for, so the low cutoff keeps the blur at low opacity and off the shadows.
 [[layer_rule]]
 match.namespace = "^pinax$"
 blur = true
-blur_ignore_alpha = 0.4
+blur_ignore_alpha = 0.1
 blur_optimized = false
 dim_behind = 0.4
 
 # pinax's bar and what opens from it. a grown island stands over windows, and the cached blur only knows the
 # wallpaper. the low cutoff keeps the blur at low opacity.
 [[layer_rule]]
-match.namespace = "^pinax-(bar|popover)$"
+match.namespace = "^pinax-"
 blur = true
 blur_ignore_alpha = 0.1
 blur_optimized = false
