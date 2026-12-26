@@ -53,8 +53,8 @@ saturation = 1.1
 "XF86AudioPlay" = { action = "spawn pinax media toggle", allow_when_locked = true, repeat = false }
 "XF86AudioNext" = { action = "spawn pinax media next", allow_when_locked = true }
 "XF86AudioPrev" = { action = "spawn pinax media previous", allow_when_locked = true }
-"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
-"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn pinax brightness up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn pinax brightness down", allow_when_locked = true }
 
 # the shared scratchpad binds toggle these pads by name. an emptied pad otherwise stays open behind its
 # dark backdrop, so closing its window with super+q would leave the screen dimmed.

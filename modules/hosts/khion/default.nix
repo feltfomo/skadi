@@ -46,6 +46,9 @@
         # the disk 2% of the time and left 10.9 GB free, so khion runs three. lumi's four cores stay at two
         services.enishi.settings.queue.light_capacity = 3;
 
+        # pinax sets the monitors' brightness over their cables
+        hardware.i2c.enable = true;
+
         # khion is zen 3, so keep the cached generic clang build.
         boot.kernelPackages = pkgs.linuxPackages_cachyos;
 

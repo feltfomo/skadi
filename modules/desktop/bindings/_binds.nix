@@ -131,8 +131,9 @@ keys.define {
     (keys.bind "SUPER + p" (actions.exec "pinax toggle palette"))
     (keys.bind "SUPER + g" (actions.exec "pinax toggle agents"))
     (keys.bind "SUPER + n" (actions.exec "pinax toggle home"))
-    # pinax can't list mango's windows yet, so there it opens empty
-    (keys.bind "ALT + Tab" (actions.exec "pinax toggle windows"))
+    # pinax can't list mango's windows yet, so there these do nothing
+    (keys.bind "ALT + Tab" (actions.exec "pinax switch"))
+    (keys.bind "ALT + SHIFT + Tab" (actions.exec "pinax switch back"))
 
     # screenshot sutff
     (keys.bind "Print" (actions.exec "pinax screenshot region"))
